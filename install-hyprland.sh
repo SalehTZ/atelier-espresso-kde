@@ -30,7 +30,7 @@ for d in "${DIRS[@]}"; do
 done
 # Expand ~ to explicit $HOME in hyprpaper.conf (hyprpaper 0.8 requires literal path)
 sed -i "s|~/.local/share/|$HOME/.local/share/|g" "$HOME/.config/hypr/hyprpaper.conf"
-chmod +x "$HOME/.config/waybar/tz-clock.py" "$HOME/.config/hypr/shortcuts.sh"
+chmod +x "$HOME/.config/waybar/tz-clock.py" "$HOME/.config/hypr/shortcuts.sh" "$HOME/.config/hypr/xdg-autostart.py"
 mkdir -p "$HOME/Pictures/Screenshots"
 
 # Guard Ubuntu 26.04 global systemd user units so they NEVER start inside KDE Plasma
