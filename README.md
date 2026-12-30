@@ -64,6 +64,7 @@ The installer backs up any existing configs and prints the exact one-line `sudo 
 Hyprland suite highlights:
 
 - **Complete window management** — `Alt+F4` or `SUPER+Q` closes; `SUPER+SHIFT+arrows/HJKL` swaps tiles; `SUPER+CTRL+arrows` or `SUPER+ALT+HJKL` resizes; `Alt+Tab` / `SUPER+Tab` cycles windows; hold `SUPER` or `Alt` and drag LMB/RMB to move or resize with the mouse.
+- **Floating defaults** — utility windows (System Settings, KRunner, KWallet, KCalc, KClock, KDE Connect, pavucontrol, blueman, calculator, password/polkit prompts) and dialogs (Open/Save/Print/Properties/Confirm…) open floating and centered; everything else tiles. Add a `windowrule` with `match:class` + `float = on` for any extra app you want floating by default.
 - **Built-in shortcut sheet** — `SUPER+/` opens a searchable rofi cheat sheet generated from `dist/hyprland/hypr/shortcuts.txt`.
 - **Printable A5 cheat sheet** — [`docs/cheatsheet/atelier-espresso-shortcuts-a5.pdf`](docs/cheatsheet/atelier-espresso-shortcuts-a5.pdf) ([HTML source](docs/cheatsheet/atelier-espresso-shortcuts-a5.html), rebuild with `docs/cheatsheet/make-pdf.sh`).
 - **KDE file associations in Dolphin** — sets `XDG_MENU_PREFIX=plasma-`, `XDG_DATA_DIRS`, and `XDG_CONFIG_DIRS` (and forwards them to systemd/dbus activation) so KDE's `ksycoca` finds Okular and the right default app for every file instead of showing an empty "Choose Application" dialog.
