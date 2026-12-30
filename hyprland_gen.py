@@ -1043,15 +1043,16 @@ tooltip label {{
         "control-center-layer": "top",
         "layer-shell": True,
         "cssPriority": "application",
-        "control-center-margin-top": 10,
-        "control-center-margin-right": 12,
-        "control-center-margin-bottom": 12,
-        "control-center-width": 390,
+        "control-center-margin-top": 0,
+        "control-center-margin-right": 0,
+        "control-center-margin-bottom": 0,
+        "control-center-margin-left": 0,
+        "control-center-width": 400,
         "notification-window-width": 380,
         "timeout": 6,
         "timeout-low": 3,
         "timeout-critical": 0,
-        "fit-to-screen": False,
+        "fit-to-screen": True,
         "widgets": [
             "title",
             "dnd",
@@ -1088,10 +1089,10 @@ tooltip label {{
 .control-center {{
   background: rgba({_rgb(bg["glassPanel"])}, 0.66);
   border: 1px solid rgba({_rgb(ac["brass"])}, 0.44);
-  border-radius: 20px;
+  border-radius: 22px 0 0 22px;
   color: {fg["primary"]};
-  padding: 14px;
-  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), 0 14px 40px rgba(0, 0, 0, 0.45);
+  padding: 16px 14px;
+  box-shadow: inset 1px 0 0 rgba(244, 236, 224, 0.12), -12px 0 40px rgba(0, 0, 0, 0.45);
 }}
 
 .notification-row .notification-background .notification {{
