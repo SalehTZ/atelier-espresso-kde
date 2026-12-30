@@ -72,6 +72,7 @@ Hyprland suite highlights:
 - **KDE autostart parity** — `~/.config/hypr/xdg-autostart.py` launches your `~/.config/autostart` apps (Syncthing Tray, Telegram, KeePassXC, v2rayN, FDM, KAlarm, …) at login; user entries override `/etc/xdg/autostart`, Plasma-only system components are skipped, and already-running apps are not duplicated.
 - **KDE Wallet bridge** — `pam_kwallet_init` runs at Hyprland login and `xdg-desktop-portal` routes the Secret portal to KWallet, so Chromium-based apps (Chrome, Brave, Electron) keep their keyring-encrypted sessions and saved passwords when switching between Plasma and Hyprland.
 - **Brave note** — if Brave started under Plasma, launch it with `--password-store=kwallet6` (or add that flag to its `.desktop` file) so it keeps reading `Brave Keys → Brave Safe Storage` from KWallet instead of falling back to the basic store.
+- **VS Code / Electron note** — VS Code's safeStorage needs `--password-store=kwallet6` under Hyprland. Add it to the `.desktop` launcher and/or `"password-store": "kwallet6"` to `~/.vscode/argv.json` so it uses `Code Keys → Code Safe Storage` in KWallet instead of showing the "OS keyring couldn't be identified" dialog.
 
 ## Rollback
 
