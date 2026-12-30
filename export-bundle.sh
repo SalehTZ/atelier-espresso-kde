@@ -18,6 +18,8 @@ tar -czf "$OUT_PATH" \
   docs/cheatsheet \
   install.sh \
   install-hyprland.sh \
+  backup-hyprland.sh \
+  restore-hyprland.sh \
   uninstall.sh \
   tokens.json \
   build.py \

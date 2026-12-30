@@ -85,6 +85,26 @@ To restore a specific snapshot:
 ./uninstall.sh ~/.local/share/atelier-espresso-backups/<YYYYMMDD-HHMMSS>
 ```
 
+### Testing another Hyprland theme
+
+Before trying another dotfiles/theme, snapshot the Atelier Espresso Hyprland/shell configs:
+
+```bash
+./backup-hyprland.sh before-test
+```
+
+This saves `~/.config/{hypr,waybar,swaync,rofi,wlogout,kitty,fastfetch,cava,btop,xdg-desktop-portal}` under `~/.local/share/atelier-espresso-backups/hyprland-before-test-<timestamp>/` (plus a package list) and remembers it as the latest Hyprland snapshot.
+
+Roll back at any time — even from another session or a TTY — with:
+
+```bash
+./restore-hyprland.sh
+# or a specific snapshot:
+./restore-hyprland.sh ~/.local/share/atelier-espresso-backups/hyprland-before-test-<timestamp>
+```
+
+The restore script wipes and restores those config dirs, stops leftover `ags`/`eww` shells, reloads Hyprland and restarts `xdg-desktop-portal`. **Plasma is still installed as a fallback:** if Hyprland won't start after a theme experiment, pick **Plasma (Wayland)** on the SDDM login screen (or switch to a TTY with `Ctrl+Alt+F3`) and run the restore script from there.
+
 ## Customize & Rebuild
 
 Every color, radius, and font is defined in [`tokens.json`](tokens.json). `dist/` is prebuilt so users do not need to rebuild to install.
