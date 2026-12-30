@@ -36,6 +36,9 @@ for ver in 3.0 4.0; do
   fi
 done
 
+# Remove Powerlevel10k override if installed
+rm -f "${ZDOTDIR:-$HOME/.config/zsh}/65-atelier-espresso-p10k.zsh"
+
 if [[ -f "$BACKUP_DIR/backup-meta.txt" ]]; then
   prev_cs="$(grep -m1 '^colorscheme=' "$BACKUP_DIR/backup-meta.txt" | cut -d= -f2- || true)"
   prev_pt="$(grep -m1 '^plasmatheme=' "$BACKUP_DIR/backup-meta.txt" | cut -d= -f2- || true)"

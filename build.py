@@ -1323,17 +1323,64 @@ def make_folder_svg(t: dict, glyph: str = "", open_style: bool = False, variant:
 """
 
 
+def make_mimetype_svg(t: dict, label: str, accent: str, glyph: str = "") -> str:
+    """Machined dark-espresso document card with folded Antique Brass corner and subtle emblem."""
+    bg = t["colors"]["bg"]
+    fg = t["colors"]["fg"]
+    bd = t["colors"]["border"]
+    badge_el = (
+        f'<rect x="15" y="38" width="34" height="13" rx="3" fill="{accent}" fill-opacity="0.18" stroke="{accent}" stroke-opacity="0.50" stroke-width="0.9"/>'
+        f'<text x="32" y="47.5" text-anchor="middle" fill="{accent}" font-family="JetBrainsMono Nerd Font, monospace" font-size="8.2" font-weight="700">{label}</text>'
+        if label else ""
+    )
+    glyph_el = (
+        f'<g transform="translate(32,26)" stroke="{accent}" fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">{glyph}</g>'
+        if glyph else ""
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="doc-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#25201B"/>
+      <stop offset="1" stop-color="#171310"/>
+    </linearGradient>
+    <linearGradient id="doc-fold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{accent}" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="{accent}" stop-opacity="0.34"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="32" cy="57.5" rx="18" ry="2" fill="#000000" fill-opacity="0.32"/>
+  <path d="M 15,6 L 40,6 L 51,17 L 51,52 A 4,4 0 0 1 47,56 L 15,56 A 4,4 0 0 1 11,52 L 11,10 A 4,4 0 0 1 15,6 Z"
+        fill="url(#doc-bg)" stroke="{bd['outerStrong']}" stroke-width="1.1"/>
+  <path d="M 15,7.2 L 39.5,7.2" stroke="{fg['primary']}" stroke-opacity="0.16" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M 40,6 L 40,14 A 3,3 0 0 0 43,17 L 51,17 Z" fill="url(#doc-fold)"/>
+  <path d="M 40,6 L 51,17" stroke="{bg['void']}" stroke-opacity="0.35" stroke-width="0.8"/>
+  {glyph_el}
+  {badge_el}
+</svg>
+"""
+
+
 def build_icons(t: dict) -> None:
     icon_root = DIST / "icons" / t["meta"]["iconTheme"]
     places = icon_root / "scalable" / "places"
+    mimes = icon_root / "scalable" / "mimetypes"
     places.mkdir(parents=True, exist_ok=True)
-    brass = t["colors"]["accent"]["brass"]
+    mimes.mkdir(parents=True, exist_ok=True)
+    c = t["colors"]
+    brass = c["accent"]["brass"]
+    sage = c["semantic"]["sage"]
+    terra = c["semantic"]["terracotta"]
+    ochre = c["semantic"]["ochre"]
+    slate = c["semantic"]["link"]
+    violet = c["semantic"]["visited"]
+    stone = c["fg"]["secondary"]
 
     index_theme = f"""[Icon Theme]
 Name={t['meta']['iconName']}
-Comment=Minimal dark espresso folders with Antique Brass accents
+Comment=Minimal dark espresso folders and file icons with Antique Brass accents
 Inherits=Papirus-Dark,breeze-dark,hicolor
-Directories=scalable/places
+Directories=scalable/places,scalable/mimetypes
 
 [scalable/places]
 Size=64
@@ -1341,36 +1388,103 @@ MinSize=16
 MaxSize=256
 Type=Scalable
 Context=Places
+
+[scalable/mimetypes]
+Size=64
+MinSize=16
+MaxSize=256
+Type=Scalable
+Context=MimeTypes
 """
     write_text(icon_root / "index.theme", index_theme)
 
     glyphs = {
         "folder": "",
         "folder-open": "",
+        "inode-directory": "",
         "folder-home": '<path d="M -8,1 L 0,-7 L 8,1 M -5.5,-1 L -5.5,7 L 5.5,7 L 5.5,-1"/>',
         "user-home": '<path d="M -8,1 L 0,-7 L 8,1 M -5.5,-1 L -5.5,7 L 5.5,7 L 5.5,-1"/>',
         "folder-documents": '<path d="M -5.5,-7.5 L 2,-7.5 L 6,-3.5 L 6,7.5 L -5.5,7.5 Z"/><path d="M 2,-7.5 L 2,-3.5 L 6,-3.5 M -2.5,1 L 3,1 M -2.5,4 L 1.5,4"/>',
+        "folder-text": '<path d="M -5.5,-6 L 5.5,-6 M -5.5,-2 L 5.5,-2 M -5.5,2 L 3.5,2 M -5.5,6 L 1.5,6"/>',
         "folder-download": '<path d="M 0,-7 L 0,4.5 M -4.5,0.5 L 0,5 L 4.5,0.5 M -6.5,7.5 L 6.5,7.5"/>',
         "folder-downloads": '<path d="M 0,-7 L 0,4.5 M -4.5,0.5 L 0,5 L 4.5,0.5 M -6.5,7.5 L 6.5,7.5"/>',
         "folder-pictures": '<rect x="-7" y="-5.5" width="14" height="11" rx="1.8"/><circle cx="-3" cy="-2" r="1.2" fill="' + brass + '" stroke="none"/><path d="M -6,4.5 L -2,0.5 L 1,3.2 L 3.5,1 L 6.5,4.5"/>',
+        "folder-images": '<rect x="-7" y="-5.5" width="14" height="11" rx="1.8"/><circle cx="-3" cy="-2" r="1.2" fill="' + brass + '" stroke="none"/><path d="M -6,4.5 L -2,0.5 L 1,3.2 L 3.5,1 L 6.5,4.5"/>',
+        "folder-image": '<rect x="-7" y="-5.5" width="14" height="11" rx="1.8"/><circle cx="-3" cy="-2" r="1.2" fill="' + brass + '" stroke="none"/><path d="M -6,4.5 L -2,0.5 L 1,3.2 L 3.5,1 L 6.5,4.5"/>',
         "folder-music": '<path d="M -3,5 L -3,-5.5 L 6,-7.5 L 6,3"/><circle cx="-5" cy="5.5" r="2.2"/><circle cx="4" cy="3.5" r="2.2"/>',
+        "folder-sound": '<path d="M -3,5 L -3,-5.5 L 6,-7.5 L 6,3"/><circle cx="-5" cy="5.5" r="2.2"/><circle cx="4" cy="3.5" r="2.2"/>',
         "folder-videos": '<rect x="-7" y="-5.5" width="14" height="11" rx="2"/><path d="M -2,-2.6 L 3.5,0 L -2,2.6 Z" fill="' + brass + '" stroke="none"/>',
+        "folder-video": '<rect x="-7" y="-5.5" width="14" height="11" rx="2"/><path d="M -2,-2.6 L 3.5,0 L -2,2.6 Z" fill="' + brass + '" stroke="none"/>',
         "folder-code": '<path d="M -3.5,-4 L -7.5,0 L -3.5,4 M 3.5,-4 L 7.5,0 L 3.5,4 M 1.4,-6 L -1.4,6"/>',
         "folder-development": '<path d="M -3.5,-4 L -7.5,0 L -3.5,4 M 3.5,-4 L 7.5,0 L 3.5,4 M 1.4,-6 L -1.4,6"/>',
+        "folder-projects": '<rect x="-7" y="-6" width="6" height="5.5" rx="1"/><rect x="1" y="-6" width="6" height="5.5" rx="1"/><rect x="-7" y="1.5" width="6" height="5" rx="1"/><rect x="1" y="1.5" width="6" height="5" rx="1"/>',
+        "folder-script": '<path d="M -6,-4 L -2,0 L -6,4 M 0,4 L 6,4"/>',
         "folder-git": '<circle cx="-4" cy="-5" r="2"/><circle cx="-4" cy="5.5" r="2"/><circle cx="5" cy="-1" r="2"/><path d="M -4,-3 L -4,3.5 M -2,0 C 1,0 2,0 3,-1"/>',
         "folder-github": '<circle cx="0" cy="0" r="7"/><path d="M -2.5,5.5 L -2.5,3 C -4.8,3.4 -5.3,1.8 -5.3,1.8 M 2.5,5.5 L 2.5,3 C 2.5,1.8 1.9,1.2 1.9,1.2 M -3,-2.5 C -3,-4 -2,-5 -1.5,-5 M 3,-2.5 C 3,-4 2,-5 1.5,-5"/>',
+        "folder-android": '<path d="M -6,2 A 6,5.5 0 0 1 6,2 Z M -4,-3 L -6,-6 M 4,-3 L 6,-6 M -2.2,-0.5 L -2.2,-0.4 M 2.2,-0.5 L 2.2,-0.4"/><path d="M -6,2 L -6,6 M 6,2 L 6,6"/>',
+        "folder-docker": '<rect x="-6.5" y="-1" width="3.5" height="3" rx="0.4"/><rect x="-2" y="-1" width="3.5" height="3" rx="0.4"/><rect x="2.5" y="-1" width="3.5" height="3" rx="0.4"/><rect x="-2" y="-5" width="3.5" height="3" rx="0.4"/><path d="M -8,3.5 L 8,3.5 C 7.5,6.5 4,7.5 -2,7.5 C -6,7.5 -7.8,5.8 -8,3.5 Z"/>',
+        "folder-cloud": '<path d="M -4.5,5.5 L 5,5.5 A 3.5,3.5 0 0 0 4.5,-1.5 A 4.8,4.8 0 0 0 -4.3,-0.5 A 3,3 0 0 0 -4.5,5.5 Z"/>',
+        "folder-remote": '<circle cx="0" cy="0" r="6.8"/><path d="M -6.8,0 L 6.8,0 M 0,-6.8 C 2.8,-3.5 2.8,3.5 0,6.8 M 0,-6.8 C -2.8,-3.5 -2.8,3.5 0,6.8"/>',
+        "folder-remote-open": '<circle cx="0" cy="0" r="6.8"/><path d="M -6.8,0 L 6.8,0 M 0,-6.8 C 2.8,-3.5 2.8,3.5 0,6.8 M 0,-6.8 C -2.8,-3.5 -2.8,3.5 0,6.8"/>',
+        "network-workgroup": '<circle cx="0" cy="0" r="6.8"/><path d="M -6.8,0 L 6.8,0 M 0,-6.8 C 2.8,-3.5 2.8,3.5 0,6.8 M 0,-6.8 C -2.8,-3.5 -2.8,3.5 0,6.8"/>',
         "folder-desktop": '<rect x="-7.5" y="-5.5" width="15" height="9.5" rx="1.5"/><path d="M -3.5,6.5 L 3.5,6.5 M 0,4 L 0,6.5"/>',
         "user-desktop": '<rect x="-7.5" y="-5.5" width="15" height="9.5" rx="1.5"/><path d="M -3.5,6.5 L 3.5,6.5 M 0,4 L 0,6.5"/>',
         "folder-favorites": '<path d="M 0,-7 L 2.1,-2.3 L 7.2,-1.8 L 3.4,1.6 L 4.5,6.6 L 0,4 L -4.5,6.6 L -3.4,1.6 L -7.2,-1.8 L -2.1,-2.3 Z"/>',
+        "folder-bookmark": '<path d="M -4.5,-6.5 L 4.5,-6.5 L 4.5,6.5 L 0,3.2 L -4.5,6.5 Z"/>',
+        "folder-bookmarks": '<path d="M -4.5,-6.5 L 4.5,-6.5 L 4.5,6.5 L 0,3.2 L -4.5,6.5 Z"/>',
+        "folder-notes": '<rect x="-5.5" y="-6.5" width="11" height="13" rx="1.4"/><path d="M -2.5,-2.5 L 2.5,-2.5 M -2.5,1 L 2.5,1 M -2.5,4 L 0.5,4"/>',
+        "folder-books": '<path d="M -5.5,-5.5 A 2,2 0 0 1 -3.5,-7 L 5,-7 L 5,5 L -3.5,5 A 2,2 0 0 0 -5.5,7 Z"/><path d="M -5.5,-5.5 L -5.5,7 A 1.5,1.5 0 0 0 -3.5,7.5 L 5,7.5"/>',
+        "folder-games": '<rect x="-7.5" y="-3.8" width="15" height="8" rx="3.8"/><path d="M -4.2,0.2 L -1.2,0.2 M -2.7,-1.3 L -2.7,1.7"/><circle cx="3.2" cy="-0.8" r="0.8" fill="' + brass + '" stroke="none"/><circle cx="4.8" cy="1" r="0.8" fill="' + brass + '" stroke="none"/>',
         "folder-templates": '<rect x="-6.5" y="-6.5" width="13" height="13" rx="1.8" stroke-dasharray="2.6,2"/>',
         "folder-publicshare": '<circle cx="4.5" cy="-4.5" r="2"/><circle cx="-4.5" cy="0" r="2"/><circle cx="4.5" cy="4.5" r="2"/><path d="M -2.6,-1 L 2.6,-3.5 M -2.6,1 L 2.6,3.5"/>',
         "folder-tar": '<rect x="-6" y="-6" width="12" height="12" rx="1.8"/><path d="M 0,-6 L 0,6 M -2.5,-2.5 L 2.5,-2.5 M -2.5,0.5 L 2.5,0.5 M -2.5,3.5 L 2.5,3.5"/>',
     }
     for name, glyph in glyphs.items():
-        svg = make_folder_svg(t, glyph=glyph, open_style=(name == "folder-open"))
+        svg = make_folder_svg(t, glyph=glyph, open_style=(name in ("folder-open", "folder-remote-open")))
         write_text(places / f"{name}.svg", svg)
     write_text(places / "user-trash.svg", make_folder_svg(t, variant="trash"))
     write_text(places / "user-trash-full.svg", make_folder_svg(t, variant="trash-full"))
+
+    # Crisp dark-espresso mimetype cards
+    lines_g = '<path d="M -8,-4 L 8,-4 M -8,0 L 8,0 M -8,4 L 2,4"/>'
+    code_g = '<path d="M -4,-4 L -8,0 L -4,4 M 4,-4 L 8,0 L 4,4 M 1.5,-5.5 L -1.5,5.5"/>'
+    img_g = '<rect x="-8" y="-5.5" width="16" height="11" rx="1.5"/><circle cx="-3.5" cy="-1.5" r="1.4" fill="' + brass + '" stroke="none"/><path d="M -6.5,4 L -2,0 L 1.5,3 L 4,0.8 L 7,4"/>'
+    aud_g = '<path d="M -3,4 L -3,-5 L 5.5,-7 L 5.5,2.5"/><circle cx="-5" cy="4.5" r="2"/><circle cx="3.5" cy="3" r="2"/>'
+    vid_g = '<rect x="-8" y="-5.5" width="16" height="11" rx="2"/><path d="M -2,-2.8 L 4,0 L -2,2.8 Z" fill="' + slate + '" stroke="none"/>'
+    zip_g = '<path d="M 0,-7 L 0,7 M -3,-4.5 L 3,-4.5 M -3,-1 L 3,-1 M -3,2.5 L 3,2.5"/><rect x="-3.5" y="4.5" width="7" height="3.2" rx="1"/>'
+    sh_g = '<path d="M -7,-4 L -2.5,0 L -7,4 M 0,4 L 7,4"/>'
+    sheet_g = '<rect x="-7.5" y="-5.5" width="15" height="11" rx="1.2"/><path d="M -7.5,-1.5 L 7.5,-1.5 M -7.5,2 L 7.5,2 M -2,-5.5 L -2,5.5 M 3,-5.5 L 3,5.5"/>'
+
+    mime_defs = {
+        "text-plain": ("TXT", stone, lines_g),
+        "text-markdown": ("MD", brass, lines_g),
+        "text-x-python": ("PY", sage, code_g),
+        "text-x-python3": ("PY", sage, code_g),
+        "text-x-script": ("SH", sage, sh_g),
+        "application-x-shellscript": ("SH", sage, sh_g),
+        "application-x-executable": ("BIN", ochre, sh_g),
+        "text-html": ("HTML", terra, code_g),
+        "text-css": ("CSS", slate, code_g),
+        "text-xml": ("XML", ochre, code_g),
+        "text-x-csrc": ("C", slate, code_g),
+        "text-x-c++src": ("C++", slate, code_g),
+        "application-json": ("JSON", brass, code_g),
+        "application-toml": ("TOML", ochre, lines_g),
+        "application-javascript": ("JS", brass, code_g),
+        "application-pdf": ("PDF", terra, lines_g),
+        "application-zip": ("ZIP", ochre, zip_g),
+        "application-x-compressed-tar": ("TAR", ochre, zip_g),
+        "image-x-generic": ("IMG", brass, img_g),
+        "image-png": ("PNG", brass, img_g),
+        "image-jpeg": ("JPG", brass, img_g),
+        "audio-x-generic": ("AUD", violet, aud_g),
+        "video-x-generic": ("VID", slate, vid_g),
+        "x-office-document": ("DOC", slate, lines_g),
+        "x-office-spreadsheet": ("XLS", sage, sheet_g),
+        "x-office-presentation": ("PPT", terra, img_g),
+    }
+    for mname, (lbl, acc, gl) in mime_defs.items():
+        write_text(mimes / f"{mname}.svg", make_mimetype_svg(t, lbl, acc, gl))
 
 
 # ---------------------------------------------------------------------------
@@ -1415,6 +1529,413 @@ selection {{
   color: {fg['onAccent']};
 }}
 """
+
+
+# ---------------------------------------------------------------------------
+# 6b. Companion App & Shell Themes (VS Code, Zed, Powerlevel10k, Starship)
+# ---------------------------------------------------------------------------
+
+def build_app_themes(t: dict) -> None:
+    c = t["colors"]
+    bg, bd, fg, ac, sm, tm = c["bg"], c["border"], c["fg"], c["accent"], c["semantic"], c["terminal"]
+    name = t["meta"]["name"]
+    version = t["meta"]["version"]
+    apps = DIST / "apps"
+
+    # --- VS Code Local Theme Extension ---
+    vsc_dir = apps / "vscode" / "atelier-espresso-theme"
+    vsc_pkg = {
+        "name": "atelier-espresso-theme",
+        "displayName": name,
+        "description": "Editorial Dark Espresso theme with Antique Brass and Muted Sage accents.",
+        "version": version,
+        "publisher": "atelier-espresso",
+        "license": "MIT",
+        "engines": {"vscode": "^1.75.0"},
+        "categories": ["Themes"],
+        "contributes": {
+            "themes": [
+                {
+                    "label": name,
+                    "uiTheme": "vs-dark",
+                    "path": "./themes/atelier-espresso-color-theme.json",
+                }
+            ]
+        },
+    }
+    vsc_theme = {
+        "name": name,
+        "type": "dark",
+        "semanticHighlighting": True,
+        "colors": {
+            "focusBorder": f"{ac['brass']}99",
+            "foreground": fg["primary"],
+            "disabledForeground": fg["muted"],
+            "descriptionForeground": fg["secondary"],
+            "errorForeground": sm["terracotta"],
+            "selection.background": f"{ac['brass']}44",
+            "window.activeBorder": ac["brass"],
+            "window.inactiveBorder": bd["outer"],
+            "titleBar.activeBackground": bg["titleActive"],
+            "titleBar.activeForeground": fg["primary"],
+            "titleBar.inactiveBackground": bg["titleInactive"],
+            "titleBar.inactiveForeground": fg["titleInactive"],
+            "titleBar.border": bd["subtle"],
+            "activityBar.background": bg["void"],
+            "activityBar.foreground": fg["primary"],
+            "activityBar.inactiveForeground": fg["muted"],
+            "activityBar.border": bd["subtle"],
+            "activityBar.activeBorder": ac["brass"],
+            "activityBarBadge.background": ac["brass"],
+            "activityBarBadge.foreground": fg["onAccent"],
+            "sideBar.background": bg["canvasAlt"],
+            "sideBar.foreground": fg["secondary"],
+            "sideBar.border": bd["subtle"],
+            "sideBarTitle.foreground": fg["primary"],
+            "sideBarSectionHeader.background": bg["surface"],
+            "sideBarSectionHeader.foreground": fg["primary"],
+            "sideBarSectionHeader.border": bd["subtle"],
+            "list.activeSelectionBackground": f"{ac['brass']}2B",
+            "list.activeSelectionForeground": fg["primary"],
+            "list.inactiveSelectionBackground": bg["surfaceHover"],
+            "list.inactiveSelectionForeground": fg["primary"],
+            "list.hoverBackground": bg["surfaceHover"],
+            "list.highlightForeground": ac["brass"],
+            "editor.background": bg["canvas"],
+            "editor.foreground": fg["primary"],
+            "editor.lineHighlightBackground": f"{bg['surface']}AA",
+            "editor.selectionBackground": f"{ac['brass']}3A",
+            "editor.inactiveSelectionBackground": f"{ac['brass']}1F",
+            "editor.wordHighlightBackground": f"{sm['sage']}24",
+            "editor.findMatchBackground": f"{ac['brass']}52",
+            "editor.findMatchHighlightBackground": f"{sm['ochre']}2A",
+            "editorCursor.foreground": ac["brass"],
+            "editorLineNumber.foreground": fg["muted"],
+            "editorLineNumber.activeForeground": ac["brass"],
+            "editorIndentGuide.background1": bd["subtle"],
+            "editorIndentGuide.activeBackground1": bd["outerStrong"],
+            "editorWhitespace.foreground": "#2D2722",
+            "editorGroup.border": bd["subtle"],
+            "editorGroupHeader.tabsBackground": bg["void"],
+            "editorGroupHeader.tabsBorder": bd["subtle"],
+            "tab.activeBackground": bg["canvas"],
+            "tab.activeForeground": fg["primary"],
+            "tab.activeBorderTop": ac["brass"],
+            "tab.inactiveBackground": bg["void"],
+            "tab.inactiveForeground": fg["muted"],
+            "tab.hoverBackground": bg["surface"],
+            "tab.border": bd["subtle"],
+            "panel.background": "#100E0C",
+            "panel.border": bd["subtle"],
+            "panelTitle.activeBorder": ac["brass"],
+            "panelTitle.activeForeground": fg["primary"],
+            "panelTitle.inactiveForeground": fg["muted"],
+            "statusBar.background": bg["void"],
+            "statusBar.foreground": fg["secondary"],
+            "statusBar.border": bd["subtle"],
+            "statusBar.debuggingBackground": sm["terracotta"],
+            "statusBar.debuggingForeground": fg["onAccent"],
+            "statusBar.noFolderBackground": bg["void"],
+            "button.background": ac["brass"],
+            "button.foreground": fg["onAccent"],
+            "button.hoverBackground": ac["brassHover"],
+            "button.secondaryBackground": bg["surface"],
+            "button.secondaryForeground": fg["primary"],
+            "button.secondaryHoverBackground": bg["surfaceHover"],
+            "input.background": bg["surface"],
+            "input.foreground": fg["primary"],
+            "input.border": bd["outer"],
+            "input.placeholderForeground": fg["muted"],
+            "dropdown.background": bg["surface"],
+            "dropdown.foreground": fg["primary"],
+            "dropdown.border": bd["outer"],
+            "menu.background": bg["glassMenu"],
+            "menu.foreground": fg["primary"],
+            "menu.selectionBackground": f"{ac['brass']}2E",
+            "menu.selectionForeground": fg["primary"],
+            "menu.separatorBackground": bd["subtle"],
+            "scrollbarSlider.background": f"{fg['secondary']}28",
+            "scrollbarSlider.hoverBackground": f"{ac['brass']}66",
+            "scrollbarSlider.activeBackground": f"{ac['brass']}99",
+            "badge.background": ac["brass"],
+            "badge.foreground": fg["onAccent"],
+            "progressBar.background": ac["brass"],
+            "gitDecoration.addedResourceForeground": sm["sage"],
+            "gitDecoration.modifiedResourceForeground": ac["brass"],
+            "gitDecoration.deletedResourceForeground": sm["terracotta"],
+            "gitDecoration.untrackedResourceForeground": sm["sage"],
+            "gitDecoration.ignoredResourceForeground": fg["muted"],
+            "gitDecoration.conflictingResourceForeground": sm["ochre"],
+            "editorError.foreground": sm["terracotta"],
+            "editorWarning.foreground": sm["ochre"],
+            "editorInfo.foreground": sm["link"],
+            "editorGutter.addedBackground": sm["sage"],
+            "editorGutter.modifiedBackground": ac["brass"],
+            "editorGutter.deletedBackground": sm["terracotta"],
+            "terminal.background": bg["canvas"],
+            "terminal.foreground": fg["primary"],
+            "terminalCursor.foreground": ac["brass"],
+            "terminal.ansiBlack": tm["black"],
+            "terminal.ansiRed": tm["red"],
+            "terminal.ansiGreen": tm["green"],
+            "terminal.ansiYellow": tm["yellow"],
+            "terminal.ansiBlue": tm["blue"],
+            "terminal.ansiMagenta": tm["magenta"],
+            "terminal.ansiCyan": tm["cyan"],
+            "terminal.ansiWhite": tm["white"],
+            "terminal.ansiBrightBlack": tm["brightBlack"],
+            "terminal.ansiBrightRed": tm["brightRed"],
+            "terminal.ansiBrightGreen": tm["brightGreen"],
+            "terminal.ansiBrightYellow": tm["brightYellow"],
+            "terminal.ansiBrightBlue": tm["brightBlue"],
+            "terminal.ansiBrightMagenta": tm["brightMagenta"],
+            "terminal.ansiBrightCyan": tm["brightCyan"],
+            "terminal.ansiBrightWhite": tm["brightWhite"],
+        },
+        "tokenColors": [
+            {"scope": ["comment", "punctuation.definition.comment"], "settings": {"foreground": fg["muted"], "fontStyle": "italic"}},
+            {"scope": ["keyword", "storage.type", "storage.modifier", "keyword.control"], "settings": {"foreground": ac["brass"]}},
+            {"scope": ["entity.name.function", "support.function", "meta.function-call"], "settings": {"foreground": ac["brassHover"]}},
+            {"scope": ["string", "punctuation.definition.string"], "settings": {"foreground": sm["sage"]}},
+            {"scope": ["constant.numeric", "constant.language", "constant.character"], "settings": {"foreground": sm["ochre"]}},
+            {"scope": ["entity.name.type", "entity.name.class", "support.type", "support.class"], "settings": {"foreground": "#DFBF88"}},
+            {"scope": ["variable.parameter", "variable.other.property", "support.variable.property"], "settings": {"foreground": "#D6CEC2"}},
+            {"scope": ["entity.name.tag", "keyword.operator.logical", "keyword.operator.assignment"], "settings": {"foreground": sm["terracotta"]}},
+            {"scope": ["entity.other.attribute-name", "support.constant"], "settings": {"foreground": sm["link"]}},
+            {"scope": ["keyword.operator", "punctuation"], "settings": {"foreground": fg["secondary"]}},
+            {"scope": ["markup.heading"], "settings": {"foreground": ac["brass"], "fontStyle": "bold"}},
+            {"scope": ["markup.inline.raw", "markup.fenced_code"], "settings": {"foreground": sm["sage"]}},
+            {"scope": ["markup.underline.link"], "settings": {"foreground": sm["link"]}},
+            {"scope": ["markup.deleted"], "settings": {"foreground": sm["terracotta"]}},
+            {"scope": ["markup.inserted"], "settings": {"foreground": sm["sage"]}},
+        ],
+    }
+    write_text(vsc_dir / "package.json", json.dumps(vsc_pkg, indent=2) + "\n")
+    write_text(vsc_dir / "themes" / "atelier-espresso-color-theme.json", json.dumps(vsc_theme, indent=2) + "\n")
+
+    # --- Zed Theme Family JSON ---
+    zed_theme = {
+        "$schema": "https://zed.dev/schema/themes/v0.2.0.json",
+        "name": name,
+        "author": t["meta"]["author"],
+        "themes": [
+            {
+                "name": name,
+                "appearance": "dark",
+                "style": {
+                    "border": bd["subtle"],
+                    "border.variant": bd["outer"],
+                    "border.focused": ac["brass"],
+                    "border.selected": ac["brass"],
+                    "border.transparent": "#00000000",
+                    "border.disabled": bd["subtle"],
+                    "elevated_surface.background": bg["surface"],
+                    "surface.background": bg["canvasAlt"],
+                    "background": bg["void"],
+                    "element.background": bg["surface"],
+                    "element.hover": bg["surfaceHover"],
+                    "element.active": bg["surfaceActive"],
+                    "element.selected": f"{ac['brass']}2B",
+                    "element.disabled": bg["canvasAlt"],
+                    "drop_target.background": f"{ac['brass']}24",
+                    "ghost_element.background": "#00000000",
+                    "ghost_element.hover": bg["surfaceHover"],
+                    "ghost_element.active": bg["surfaceActive"],
+                    "ghost_element.selected": f"{ac['brass']}2B",
+                    "ghost_element.disabled": "#00000000",
+                    "text": fg["primary"],
+                    "text.muted": fg["secondary"],
+                    "text.placeholder": fg["muted"],
+                    "text.disabled": fg["muted"],
+                    "text.accent": ac["brass"],
+                    "icon": fg["secondary"],
+                    "icon.muted": fg["muted"],
+                    "icon.disabled": fg["muted"],
+                    "icon.placeholder": fg["muted"],
+                    "icon.accent": ac["brass"],
+                    "status_bar.background": bg["void"],
+                    "title_bar.background": bg["titleActive"],
+                    "title_bar.inactive_background": bg["titleInactive"],
+                    "toolbar.background": bg["canvas"],
+                    "tab_bar.background": bg["void"],
+                    "tab.inactive_background": bg["void"],
+                    "tab.active_background": bg["canvas"],
+                    "search.match_background": f"{ac['brass']}40",
+                    "panel.background": "#100E0C",
+                    "panel.focused_border": ac["brass"],
+                    "pane.focused_border": f"{ac['brass']}88",
+                    "scrollbar.thumb.background": f"{fg['secondary']}30",
+                    "scrollbar.thumb.hover_background": f"{ac['brass']}66",
+                    "scrollbar.thumb.border": "#00000000",
+                    "scrollbar.track.background": "#00000000",
+                    "scrollbar.track.border": "#00000000",
+                    "editor.foreground": fg["primary"],
+                    "editor.background": bg["canvas"],
+                    "editor.gutter.background": bg["canvas"],
+                    "editor.subheader.background": bg["canvasAlt"],
+                    "editor.active_line.background": f"{bg['surface']}AA",
+                    "editor.highlighted_line.background": bg["surfaceHover"],
+                    "editor.line_number": fg["muted"],
+                    "editor.active_line_number": ac["brass"],
+                    "editor.invisible": "#2D2722",
+                    "editor.wrap_guide": bd["subtle"],
+                    "editor.active_wrap_guide": bd["outerStrong"],
+                    "editor.document_highlight.read_background": f"{sm['sage']}22",
+                    "editor.document_highlight.write_background": f"{ac['brass']}28",
+                    "terminal.background": bg["canvas"],
+                    "terminal.foreground": fg["primary"],
+                    "terminal.bright_foreground": "#F8F3EB",
+                    "terminal.dim_foreground": fg["inactive"],
+                    "terminal.ansi.black": tm["black"],
+                    "terminal.ansi.bright_black": tm["brightBlack"],
+                    "terminal.ansi.red": tm["red"],
+                    "terminal.ansi.bright_red": tm["brightRed"],
+                    "terminal.ansi.green": tm["green"],
+                    "terminal.ansi.bright_green": tm["brightGreen"],
+                    "terminal.ansi.yellow": tm["yellow"],
+                    "terminal.ansi.bright_yellow": tm["brightYellow"],
+                    "terminal.ansi.blue": tm["blue"],
+                    "terminal.ansi.bright_blue": tm["brightBlue"],
+                    "terminal.ansi.magenta": tm["magenta"],
+                    "terminal.ansi.bright_magenta": tm["brightMagenta"],
+                    "terminal.ansi.cyan": tm["cyan"],
+                    "terminal.ansi.bright_cyan": tm["brightCyan"],
+                    "terminal.ansi.white": tm["white"],
+                    "terminal.ansi.bright_white": tm["brightWhite"],
+                    "link_text.hover": ac["brassHover"],
+                    "conflict": sm["ochre"],
+                    "created": sm["sage"],
+                    "deleted": sm["terracotta"],
+                    "error": sm["terracotta"],
+                    "hidden": fg["muted"],
+                    "hint": fg["muted"],
+                    "ignored": fg["muted"],
+                    "info": sm["link"],
+                    "modified": ac["brass"],
+                    "predictive": fg["muted"],
+                    "renamed": sm["link"],
+                    "success": sm["sage"],
+                    "unreachable": fg["muted"],
+                    "warning": sm["ochre"],
+                    "players": [
+                        {
+                            "cursor": ac["brass"],
+                            "background": ac["brass"],
+                            "selection": f"{ac['brass']}3A",
+                        }
+                    ],
+                    "syntax": {
+                        "attribute": {"color": sm["link"]},
+                        "boolean": {"color": sm["ochre"]},
+                        "comment": {"color": fg["muted"], "font_style": "italic"},
+                        "comment.doc": {"color": fg["inactive"], "font_style": "italic"},
+                        "constant": {"color": sm["ochre"]},
+                        "constructor": {"color": "#DFBF88"},
+                        "emphasis": {"font_style": "italic"},
+                        "emphasis.strong": {"font_weight": 700},
+                        "function": {"color": ac["brassHover"]},
+                        "keyword": {"color": ac["brass"]},
+                        "label": {"color": ac["brass"]},
+                        "link_text": {"color": sm["link"]},
+                        "link_uri": {"color": sm["link"]},
+                        "number": {"color": sm["ochre"]},
+                        "operator": {"color": fg["secondary"]},
+                        "property": {"color": "#D6CEC2"},
+                        "punctuation": {"color": fg["secondary"]},
+                        "punctuation.bracket": {"color": fg["secondary"]},
+                        "punctuation.delimiter": {"color": fg["secondary"]},
+                        "string": {"color": sm["sage"]},
+                        "string.escape": {"color": sm["ochre"]},
+                        "string.regex": {"color": tm["cyan"]},
+                        "tag": {"color": sm["terracotta"]},
+                        "title": {"color": ac["brass"], "font_weight": 700},
+                        "type": {"color": "#DFBF88"},
+                        "variable": {"color": fg["primary"]},
+                        "variable.special": {"color": sm["terracotta"]},
+                    },
+                },
+            }
+        ],
+    }
+    write_text(apps / "zed" / "atelier-espresso.json", json.dumps(zed_theme, indent=2) + "\n")
+
+    # --- Powerlevel10k zsh color override ---
+    p10k_zsh = f"""# Atelier Espresso — Powerlevel10k truecolor override
+# Source AFTER ~/.p10k.zsh (or drop into $ZDOTDIR as 65-atelier-espresso-p10k.zsh).
+typeset -g POWERLEVEL9K_OS_ICON_BACKGROUND='{bg["surfaceActive"]}'
+typeset -g POWERLEVEL9K_OS_ICON_FOREGROUND='{ac["brass"]}'
+
+typeset -g POWERLEVEL9K_DIR_BACKGROUND='{bg["surface"]}'
+typeset -g POWERLEVEL9K_DIR_FOREGROUND='{fg["primary"]}'
+typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND='{fg["secondary"]}'
+typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND='{ac["brass"]}'
+
+typeset -g POWERLEVEL9K_VCS_CLEAN_BACKGROUND='{sm["sage"]}'
+typeset -g POWERLEVEL9K_VCS_CLEAN_FOREGROUND='{fg["onAccent"]}'
+typeset -g POWERLEVEL9K_VCS_MODIFIED_BACKGROUND='{ac["brass"]}'
+typeset -g POWERLEVEL9K_VCS_MODIFIED_FOREGROUND='{fg["onAccent"]}'
+typeset -g POWERLEVEL9K_VCS_UNTRACKED_BACKGROUND='{sm["ochre"]}'
+typeset -g POWERLEVEL9K_VCS_UNTRACKED_FOREGROUND='{fg["onAccent"]}'
+typeset -g POWERLEVEL9K_VCS_CONFLICTED_BACKGROUND='{sm["terracotta"]}'
+typeset -g POWERLEVEL9K_VCS_CONFLICTED_FOREGROUND='{fg["onAccent"]}'
+typeset -g POWERLEVEL9K_VCS_LOADING_BACKGROUND='{bg["surfaceHover"]}'
+typeset -g POWERLEVEL9K_VCS_LOADING_FOREGROUND='{fg["secondary"]}'
+
+typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{{VIINS,VICMD,VIVIS,VIOWR}}_FOREGROUND='{sm["sage"]}'
+typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_{{VIINS,VICMD,VIVIS,VIOWR}}_FOREGROUND='{sm["terracotta"]}'
+
+typeset -g POWERLEVEL9K_STATUS_OK_BACKGROUND='{bg["surface"]}'
+typeset -g POWERLEVEL9K_STATUS_OK_FOREGROUND='{sm["sage"]}'
+typeset -g POWERLEVEL9K_STATUS_OK_PIPE_BACKGROUND='{bg["surface"]}'
+typeset -g POWERLEVEL9K_STATUS_OK_PIPE_FOREGROUND='{sm["sage"]}'
+typeset -g POWERLEVEL9K_STATUS_ERROR_BACKGROUND='{sm["terracotta"]}'
+typeset -g POWERLEVEL9K_STATUS_ERROR_FOREGROUND='{fg["onAccent"]}'
+
+typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_BACKGROUND='{bg["surfaceHover"]}'
+typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND='{ac["brassHover"]}'
+
+typeset -g POWERLEVEL9K_CONTEXT_BACKGROUND='{bg["surface"]}'
+typeset -g POWERLEVEL9K_CONTEXT_FOREGROUND='{fg["secondary"]}'
+
+typeset -g POWERLEVEL9K_TIME_BACKGROUND='{bg["surfaceActive"]}'
+typeset -g POWERLEVEL9K_TIME_FOREGROUND='{fg["primary"]}'
+"""
+    write_text(apps / "zsh" / "atelier-espresso-p10k.zsh", p10k_zsh)
+
+    # --- Starship prompt preset (optional for public repo users) ---
+    starship_toml = f"""# Atelier Espresso — Starship prompt preset
+# Copy to ~/.config/starship.toml
+format = \"\"\"
+$os$directory$git_branch$git_status$cmd_duration
+$character\"\"\"
+
+[os]
+disabled = false
+style = "bg:{bg['surfaceActive']} fg:{ac['brass']}"
+format = "[ $symbol ]($style)"
+
+[directory]
+style = "bg:{bg['surface']} fg:{fg['primary']}"
+format = "[ $path ]($style)"
+truncation_length = 3
+
+[git_branch]
+style = "bg:{ac['brass']} fg:{fg['onAccent']} bold"
+format = "[ $symbol$branch ]($style)"
+
+[git_status]
+style = "bg:{sm['sage']} fg:{fg['onAccent']}"
+format = "[ $all_status$ahead_behind ]($style)"
+
+[cmd_duration]
+style = "fg:{ac['brassHover']}"
+format = "[ $duration ]($style)"
+
+[character]
+success_symbol = "[❯](bold {sm['sage']})"
+error_symbol = "[❯](bold {sm['terracotta']})"
+"""
+    write_text(apps / "zsh" / "atelier-espresso-starship.toml", starship_toml)
 
 
 # ---------------------------------------------------------------------------
@@ -1739,7 +2260,7 @@ def build_preview_sheet(t: dict) -> Path:
 
     <!-- Inner Terminal Card -->
     <rect x="242" y="66" width="634" height="270" rx="10" fill="{bg['void']}" stroke="#F4ECE0" stroke-opacity="0.08" stroke-width="1"/>
-    <text x="266" y="102" fill="{sm['sage']}" font-family="JetBrainsMono Nerd Font, monospace" font-size="14">ne@kubuntu</text>
+    <text x="266" y="102" fill="{sm['sage']}" font-family="JetBrainsMono Nerd Font, monospace" font-size="14">user@plasma</text>
     <text x="358" y="102" fill="{fg['secondary']}" font-family="JetBrainsMono Nerd Font, monospace" font-size="14"> ~/atelier-espresso-kde</text>
     <text x="266" y="128" fill="{ac['brass']}" font-family="JetBrainsMono Nerd Font, monospace" font-size="14">$ ./install.sh --apply</text>
     <text x="266" y="162" fill="{fg['secondary']}" font-family="JetBrainsMono Nerd Font, monospace" font-size="13">✓ Backup saved   ~/.local/share/atelier-espresso-backups/</text>
@@ -1956,9 +2477,10 @@ X-KDE-PluginInfo-EnabledByDefault=true
     # 5. Custom Brass-Tinted Icon Overlay
     build_icons(t)
 
-    # 6. Konsole & GTK3/4
+    # 6. Konsole, GTK3/4 & Companion App/Shell Themes
     write_text(DIST / "konsole" / f"{tid}.colorscheme", make_konsole_scheme(t))
     write_text(DIST / "gtk" / "atelier-espresso.css", make_gtk_css(t))
+    build_app_themes(t)
 
     # 7. Global Look-and-Feel
     lf = DIST / "look-and-feel" / tid
@@ -2077,10 +2599,24 @@ def verify_all(t: dict) -> None:
         check_xml_and_ids(au / f"{btn}.svg", btn_ids)
 
     icon_svgs = sorted((DIST / "icons" / t["meta"]["iconTheme"] / "scalable" / "places").glob("*.svg"))
-    if len(icon_svgs) < 20:
-        errors.append(f"Expected >= 20 icon SVGs, got {len(icon_svgs)}")
-    for isvg in icon_svgs:
+    mime_svgs = sorted((DIST / "icons" / t["meta"]["iconTheme"] / "scalable" / "mimetypes").glob("*.svg"))
+    if len(icon_svgs) < 35:
+        errors.append(f"Expected >= 35 place icon SVGs, got {len(icon_svgs)}")
+    if len(mime_svgs) < 20:
+        errors.append(f"Expected >= 20 mimetype icon SVGs, got {len(mime_svgs)}")
+    for isvg in icon_svgs + mime_svgs:
         check_xml_and_ids(isvg)
+
+    # Validate companion app JSON files
+    for jp in (
+        DIST / "apps" / "vscode" / "atelier-espresso-theme" / "package.json",
+        DIST / "apps" / "vscode" / "atelier-espresso-theme" / "themes" / "atelier-espresso-color-theme.json",
+        DIST / "apps" / "zed" / "atelier-espresso.json",
+    ):
+        try:
+            json.loads(jp.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"Invalid JSON {jp}: {exc}")
 
     # Check wallpaper files exist and are valid sizes
     for res in ("3840x2160.png", "1920x1080.png"):

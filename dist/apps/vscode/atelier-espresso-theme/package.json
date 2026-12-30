@@ -1,0 +1,23 @@
+{
+  "name": "atelier-espresso-theme",
+  "displayName": "Atelier Espresso",
+  "description": "Editorial Dark Espresso theme with Antique Brass and Muted Sage accents.",
+  "version": "1.0.0",
+  "publisher": "atelier-espresso",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Atelier Espresso",
+        "uiTheme": "vs-dark",
+        "path": "./themes/atelier-espresso-color-theme.json"
+      }
+    ]
+  }
+}

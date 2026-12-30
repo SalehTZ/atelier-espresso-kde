@@ -1,0 +1,31 @@
+# Atelier Espresso — Starship prompt preset
+# Copy to ~/.config/starship.toml
+format = """
+$os$directory$git_branch$git_status$cmd_duration
+$character"""
+
+[os]
+disabled = false
+style = "bg:#2B2520 fg:#C8A46B"
+format = "[ $symbol ]($style)"
+
+[directory]
+style = "bg:#191613 fg:#EFE8DC"
+format = "[ $path ]($style)"
+truncation_length = 3
+
+[git_branch]
+style = "bg:#C8A46B fg:#12100E bold"
+format = "[ $symbol$branch ]($style)"
+
+[git_status]
+style = "bg:#8FA68B fg:#12100E"
+format = "[ $all_status$ahead_behind ]($style)"
+
+[cmd_duration]
+style = "fg:#D8B780"
+format = "[ $duration ]($style)"
+
+[character]
+success_symbol = "[❯](bold #8FA68B)"
+error_symbol = "[❯](bold #C9735B)"

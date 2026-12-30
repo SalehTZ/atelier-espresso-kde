@@ -1,52 +1,79 @@
-# Atelier Espresso — KDE Plasma 6 Theme Suite
+# Atelier Espresso
 
-Editorial Dark Espresso (`#12100E`) desktop suite with **Antique Brass (`#C8A46B`)** active window frames, **Muted Sage (`#8FA68B`)** accents, **Smoked Espresso Glass** chrome, **Sculpted Editorial Dots** window controls, tonal active/inactive titlebars, subtle KWin `Dim Inactive` (14%), bundled **Plus Jakarta Sans** typography, custom brass-tinted folder icons, and a 4K architectural smoked-glass wallpaper.
+An editorial dark desktop suite for **KDE Plasma 6** — warm charcoal-espresso surfaces (`#12100E`), **Antique Brass (`#C8A46B`)** active frames and accents, **Muted Sage (`#8FA68B`)** status cues, **Smoked Espresso Glass** panels and menus, **Sculpted Editorial Dots** window buttons, bundled **Plus Jakarta Sans** typography, custom espresso-and-brass icons, a procedural 4K wallpaper, and matching **VS Code**, **Zed**, **Powerlevel10k**, and **Starship** themes.
 
-Zero `sudo` required. Preserves your Plasma panel applets, KZones tiling layouts, KWin kinetic effects, and titlebar button order.
+![Atelier Espresso Preview](docs/preview.png)
 
-## Install on This Machine or Home Machine
+> Tested on **Kubuntu 26.04 LTS · KDE Plasma 6.6.7 (Wayland) · Qt 6.10.2**. User-level install — zero `sudo` required.
 
-### Option A — Tarball (`atelier-espresso-kde-v1.0.0.tar.gz`)
+## Highlights
+
+- **Unmistakable Active Windows** — `1.5px` Antique Brass active border on all four edges (`BorderSize=Normal`), elevated warm-espresso titlebar (`#1D1915` active vs. `#0E0C0A` inactive), layered shadows, and subtle KWin `Dim Inactive` (`14%`).
+- **Smoked Espresso Glass Chrome** — KWin-blurred floating panels, menus, and tooltips paired with crisp, solid matte `#12100E` application content areas.
+- **Sculpted Editorial Dots** — Calm brass-rimmed stone dots at rest that glow muted terracotta (close), antique brass (maximize), and sage (minimize) on hover.
+- **Custom Icon Overlay** — 60+ scalable dark-espresso & antique-brass `places/` folders and `mimetypes/` file cards inheriting `Papirus-Dark` → `breeze-dark` → `hicolor`.
+- **Whole Dev Stack Included** — Matching **Konsole**, **GTK 3/4**, **VS Code** (offline local extension), **Zed**, **Powerlevel10k**, and **Starship** themes.
+- **Non-Destructive & Reversible** — Auto-backups before every change, preserves your panel widgets, KZones layouts, and titlebar button order (`ButtonsOnLeft` / `ButtonsOnRight`).
+
+![Active vs Inactive Window Frame](docs/active-frame.png)
+
+## Quick Install
+
+### Prerequisites
+- KDE Plasma 6 (Wayland or X11)
+- Kvantum for Qt6 (`sudo apt install qt6-style-kvantum` on Ubuntu/Kubuntu, `sudo pacman -S kvantum` on Arch, `sudo dnf install kvantum` on Fedora)
+- Optional: `Papirus-Dark` icons (fallback) and `JetBrainsMono Nerd Font` (monospace)
+
+### Install via Git
 ```bash
-tar -xzf atelier-espresso-kde-v1.0.0.tar.gz
+git clone https://github.com/SalehTZ/atelier-espresso-kde.git
 cd atelier-espresso-kde
 ./install.sh --apply
 ```
 
-### Option B — Git Clone
-```bash
-git clone <your-repo-url> atelier-espresso-kde
-cd atelier-espresso-kde
-./install.sh --apply
-```
+### Flags
+| Flag | Behavior |
+| :--- | :--- |
+| `--apply` *(default)* | Back up current config, install files, and apply live. |
+| `--install-only` | Back up and install into System Settings without switching live. |
+| `--no-wallpaper` | Keep your existing wallpaper. |
+| `--no-fonts` | Skip installing/setting `Plus Jakarta Sans`. |
+| `--no-apps` | Skip VS Code, Zed, and Powerlevel10k themes. |
 
-### Install Flags
-- `--apply` (default): Back up current state, install files, and apply live.
-- `--install-only`: Back up and install into KDE System Settings without switching live.
-- `--no-wallpaper`: Keep current wallpaper.
-- `--no-fonts`: Skip installing/setting `Plus Jakarta Sans`.
+Restart already-open Qt/GTK apps, Konsole, VS Code, or Zed once so they pick up the new theme and fonts.
 
-> **Home machine note:** If Kvantum is not installed on your Home machine yet, install it once with `sudo apt install qt6-style-kvantum`.
+## Companion Themes
+
+All app themes are prebuilt in `dist/apps/`:
+- **VS Code**: `dist/apps/vscode/atelier-espresso-theme/` (installed automatically into `~/.vscode/extensions/`).
+- **Zed**: `dist/apps/zed/atelier-espresso.json` (installed to `~/.config/zed/themes/`).
+- **Powerlevel10k**: `dist/apps/zsh/atelier-espresso-p10k.zsh` (source after `~/.p10k.zsh`, or auto-installed to `$ZDOTDIR/65-atelier-espresso-p10k.zsh`).
+- **Starship**: copy `dist/apps/zsh/atelier-espresso-starship.toml` to `~/.config/starship.toml`.
 
 ## Rollback
 
-Every run of `install.sh` saves a timestamped snapshot in `~/.local/share/atelier-espresso-backups/`.
+Every run of `./install.sh` saves a timestamped snapshot in `~/.local/share/atelier-espresso-backups/`.
 
 ```bash
 ./uninstall.sh
 ```
 
-Or pass a specific snapshot path:
-
+To restore a specific snapshot:
 ```bash
 ./uninstall.sh ~/.local/share/atelier-espresso-backups/<YYYYMMDD-HHMMSS>
 ```
 
-## Rebuild & Export Bundle
+## Customize & Rebuild
 
-All colors, radii, and font tokens live in `tokens.json`.
+Every color, radius, and font is defined in [`tokens.json`](tokens.json). `dist/` is prebuilt so users do not need to rebuild to install.
+
+To regenerate `dist/` after editing tokens (requires `python3`, `rsvg-convert`, `imagemagick`, and `/usr/share/Kvantum/KvGnomeDark`):
 
 ```bash
 python3 build.py --verify
 ./export-bundle.sh
 ```
+
+## License
+
+[MIT](LICENSE)

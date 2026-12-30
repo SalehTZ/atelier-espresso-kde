@@ -11,6 +11,7 @@ BACKUP_ROOT="$HOME/.local/share/atelier-espresso-backups"
 DO_APPLY=1
 INSTALL_WALLPAPER=1
 INSTALL_FONTS=1
+INSTALL_APPS=1
 
 for arg in "$@"; do
   case "$arg" in
@@ -18,8 +19,9 @@ for arg in "$@"; do
     --install-only) DO_APPLY=0 ;;
     --no-wallpaper) INSTALL_WALLPAPER=0 ;;
     --no-fonts) INSTALL_FONTS=0 ;;
+    --no-apps) INSTALL_APPS=0 ;;
     -h|--help)
-      echo "Usage: ./install.sh [--apply | --install-only] [--no-wallpaper] [--no-fonts]"
+      echo "Usage: ./install.sh [--apply | --install-only] [--no-wallpaper] [--no-fonts] [--no-apps]"
       exit 0
       ;;
     *)
@@ -51,6 +53,8 @@ backup_current_state() {
     "gtk-3.0/gtk.css"
     "gtk-4.0/settings.ini"
     "gtk-4.0/gtk.css"
+    "Code/User/settings.json"
+    "zed/settings.json"
   )
   for rel in "${config_files[@]}"; do
     if [[ -f "$HOME/.config/$rel" ]]; then
@@ -131,6 +135,69 @@ install_files() {
     if command -v fc-cache >/dev/null 2>&1; then
       fc-cache -f "$HOME/.local/share/fonts" >/dev/null
     fi
+  fi
+
+  if [[ "$INSTALL_APPS" -eq 1 ]] && [[ -d "$DIST_DIR/apps" ]]; then
+    # VS Code local extension (works offline, no marketplace required)
+    if [[ -d "$HOME/.vscode" ]] || command -v code >/dev/null 2>&1; then
+      local vsc_ext="$HOME/.vscode/extensions/atelier-espresso.atelier-espresso-theme-1.0.0"
+      mkdir -p "$HOME/.vscode/extensions"
+      rm -rf "$vsc_ext"
+      cp -a "$DIST_DIR/apps/vscode/atelier-espresso-theme" "$vsc_ext"
+    fi
+    # Zed theme JSON
+    if [[ -d "$HOME/.config/zed" ]] || command -v zed >/dev/null 2>&1; then
+      mkdir -p "$HOME/.config/zed/themes"
+      cp -a "$DIST_DIR/apps/zed/atelier-espresso.json" "$HOME/.config/zed/themes/"
+    fi
+  fi
+}
+
+apply_app_themes() {
+  if [[ "$INSTALL_APPS" -ne 1 ]]; then
+    return 0
+  fi
+
+  # VS Code settings.json (non-destructive regex update preserving comments & trailing commas)
+  local vsc_settings="$HOME/.config/Code/User/settings.json"
+  if [[ -f "$vsc_settings" ]]; then
+    python3 - "$vsc_settings" "$THEME_NAME" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+theme = sys.argv[2]
+txt = p.read_text(encoding="utf-8")
+if re.search(r'"workbench\.colorTheme"\s*:', txt):
+    new = re.sub(r'("workbench\.colorTheme"\s*:\s*)"[^"]*"', rf'\1"{theme}"', txt, count=1)
+else:
+    idx = txt.rfind("}")
+    new = txt[:idx] + f'  "workbench.colorTheme": "{theme}",\n' + txt[idx:]
+p.write_text(new, encoding="utf-8")
+PY
+    echo "[apps] VS Code theme set to '$THEME_NAME'"
+  fi
+
+  # Zed settings.json (preserves light theme, mode, proxy, fonts, and context_servers)
+  local zed_settings="$HOME/.config/zed/settings.json"
+  if [[ -f "$zed_settings" ]]; then
+    python3 - "$zed_settings" "$THEME_NAME" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+theme = sys.argv[2]
+txt = p.read_text(encoding="utf-8")
+if re.search(r'"dark"\s*:', txt):
+    new = re.sub(r'("dark"\s*:\s*)"[^"]*"', rf'\1"{theme}"', txt, count=1)
+    p.write_text(new, encoding="utf-8")
+PY
+    echo "[apps] Zed dark theme set to '$THEME_NAME'"
+  fi
+
+  # Powerlevel10k zsh truecolor override (drops modular file in $ZDOTDIR when auto-sourced)
+  local zdot="${ZDOTDIR:-$HOME/.config/zsh}"
+  if [[ -f "$HOME/.p10k.zsh" ]] && [[ -f "$zdot/.zshrc" ]] && grep -qE '\*\.zsh' "$zdot/.zshrc"; then
+    cp -a "$DIST_DIR/apps/zsh/atelier-espresso-p10k.zsh" "$zdot/65-atelier-espresso-p10k.zsh"
+    echo "[apps] Powerlevel10k override installed to $zdot/65-atelier-espresso-p10k.zsh"
+  elif [[ -f "$HOME/.p10k.zsh" ]]; then
+    echo "[tip] Source Powerlevel10k theme after ~/.p10k.zsh: source $DIST_DIR/apps/zsh/atelier-espresso-p10k.zsh"
   fi
 }
 
@@ -268,6 +335,9 @@ apply_live() {
 
   # Konsole active profile
   update_konsole_profile
+
+  # Companion apps (VS Code, Zed, Powerlevel10k)
+  apply_app_themes
 
   # Wallpaper
   if [[ "$INSTALL_WALLPAPER" -eq 1 ]] && command -v plasma-apply-wallpaperimage >/dev/null 2>&1; then
