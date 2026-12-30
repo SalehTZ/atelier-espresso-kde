@@ -1177,12 +1177,11 @@ tooltip label {{
 
 window {{
   width: 560px;
-  background-color: rgba({ _rgb(bg["glassPanel"]) }, 0.68);
+  background-color: rgba({ _rgb(bg["glassPanel"]) }, 0.70);
   border: 1px solid;
   border-color: rgba({ _rgb(ac["brass"]) }, 0.46);
   border-radius: 22px;
   padding: 20px;
-  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), 0 18px 50px rgba(0, 0, 0, 0.55);
 }}
 
 inputbar {{
@@ -1194,7 +1193,6 @@ inputbar {{
   margin: 0 0 12px 0;
   spacing: 10px;
   children: [prompt, entry];
-  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.10);
 }}
 
 prompt {{
@@ -1225,7 +1223,6 @@ element selected {{
   text-color: {fg["primary"]};
   border: 1px solid;
   border-color: rgba({ _rgb(ac["brass"]) }, 0.50);
-  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.12);
 }}
 
 element-icon {{
