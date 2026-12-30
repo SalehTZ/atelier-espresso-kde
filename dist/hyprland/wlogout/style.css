@@ -1,0 +1,26 @@
+* {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 16px;
+  background-image: none;
+  box-shadow: none;
+}
+
+window {
+  background-color: rgba(13, 11, 9, 0.80);
+}
+
+button {
+  color: #EFE8DC;
+  background-color: rgba(25, 22, 19, 0.88);
+  border: 1px solid rgba(244, 236, 224, 0.14);
+  border-radius: 18px;
+  margin: 12px;
+  padding: 24px;
+}
+
+button:hover,
+button:focus {
+  background-color: rgba(200, 164, 107, 0.22);
+  border: 1px solid #C8A46B;
+  color: #D8B780;
+}

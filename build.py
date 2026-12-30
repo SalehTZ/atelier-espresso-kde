@@ -2767,6 +2767,8 @@ X-KDE-PluginInfo-EnabledByDefault=true
     write_text(DIST / "konsole" / f"{tid}.colorscheme", make_konsole_scheme(t))
     write_text(DIST / "gtk" / "atelier-espresso.css", make_gtk_css(t))
     build_app_themes(t)
+    from hyprland_gen import build_hyprland
+    build_hyprland(t, DIST)
 
     # 7. Global Look-and-Feel
     lf = DIST / "look-and-feel" / tid
@@ -2904,11 +2906,23 @@ def verify_all(t: dict) -> None:
         DIST / "apps" / "vscode" / "atelier-espresso-theme" / "themes" / "atelier-espresso-color-theme.json",
         DIST / "apps" / "zed" / "atelier-espresso.json",
         DIST / "apps" / "panel-colorizer" / "atelier-espresso-islands" / "settings.json",
+        DIST / "hyprland" / "waybar" / "config.jsonc",
+        DIST / "hyprland" / "swaync" / "config.json",
+        DIST / "hyprland" / "fastfetch" / "config.jsonc",
     ):
         try:
             json.loads(jp.read_text(encoding="utf-8"))
         except Exception as exc:
             errors.append(f"Invalid JSON {jp}: {exc}")
+
+    # Verify Waybar tz-clock.py syntax
+    tz_py = DIST / "hyprland" / "waybar" / "tz-clock.py"
+    if not tz_py.exists():
+        errors.append(f"Missing {tz_py}")
+    else:
+        res = subprocess.run([sys.executable, "-m", "py_compile", str(tz_py)], capture_output=True)
+        if res.returncode != 0:
+            errors.append(f"py_compile failed for {tz_py}: {res.stderr.decode(errors='ignore')}")
 
     # Check wallpaper files exist and are valid sizes
     for res in ("3840x2160.png", "1920x1080.png"):

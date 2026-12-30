@@ -1,0 +1,79 @@
+/* Atelier Espresso — SwayNC Control Center */
+* {
+  font-family: "Plus Jakarta Sans", "JetBrainsMono Nerd Font", sans-serif;
+}
+
+.control-center {
+  background: rgba(20, 17, 14, 0.88);
+  border: 1px solid rgba(200, 164, 107, 0.28);
+  border-radius: 16px;
+  color: #EFE8DC;
+  padding: 12px;
+}
+
+.notification-row .notification-background .notification {
+  background: rgba(25, 22, 19, 0.92);
+  border: 1px solid rgba(244, 236, 224, 0.12);
+  border-radius: 14px;
+  color: #EFE8DC;
+}
+
+.widget-title {
+  color: #EFE8DC;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.widget-title > button {
+  background: #191613;
+  color: #C8A46B;
+  border: 1px solid rgba(200, 164, 107, 0.30);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.widget-dnd > switch {
+  background: #2B2520;
+  border-radius: 999px;
+}
+
+.widget-dnd > switch:checked {
+  background: #C8A46B;
+}
+
+.widget-mpris {
+  background: rgba(25, 22, 19, 0.85);
+  border: 1px solid rgba(244, 236, 224, 0.10);
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.widget-volume trough,
+.widget-backlight trough {
+  background: #2B2520;
+  border-radius: 999px;
+  min-height: 6px;
+}
+
+.widget-volume highlight,
+.widget-backlight highlight {
+  background: #C8A46B;
+  border-radius: 999px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: #191613;
+  color: #EFE8DC;
+  border: 1px solid rgba(244, 236, 224, 0.10);
+  border-radius: 12px;
+  padding: 10px 0;
+  margin: 4px;
+  font-size: 18px;
+}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: #221E1A;
+  border-color: rgba(200, 164, 107, 0.45);
+  color: #C8A46B;
+}

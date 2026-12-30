@@ -16,9 +16,11 @@ tar -czf "$OUT_PATH" \
   --transform='s,^,atelier-espresso-kde/,' \
   dist \
   install.sh \
+  install-hyprland.sh \
   uninstall.sh \
   tokens.json \
   build.py \
+  hyprland_gen.py \
   vendor \
   LICENSE \
   README.md

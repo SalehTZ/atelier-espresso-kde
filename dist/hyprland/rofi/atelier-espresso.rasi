@@ -1,0 +1,60 @@
+/* Atelier Espresso — Rofi Wayland Launcher */
+* {
+  font: "Plus Jakarta Sans 11";
+  background-color: transparent;
+  text-color: #EFE8DC;
+}
+
+window {
+  width: 560px;
+  background-color: rgba(20, 17, 14, 0.90);
+  border: 1px solid;
+  border-color: rgba(200, 164, 107, 0.36);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+inputbar {
+  background-color: #191613;
+  border: 1px solid;
+  border-color: rgba(244, 236, 224, 0.10);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 0 0 12px 0;
+  spacing: 10px;
+  children: [prompt, entry];
+}
+
+prompt {
+  text-color: #C8A46B;
+  font: "Plus Jakarta Sans Bold 11";
+}
+
+entry {
+  placeholder: "Search apps...";
+  placeholder-color: #7A7166;
+}
+
+listview {
+  lines: 7;
+  columns: 1;
+  spacing: 4px;
+  scrollbar: false;
+}
+
+element {
+  padding: 9px 12px;
+  border-radius: 10px;
+  spacing: 12px;
+}
+
+element selected {
+  background-color: rgba(200, 164, 107, 0.18);
+  text-color: #EFE8DC;
+  border: 1px solid;
+  border-color: rgba(200, 164, 107, 0.36);
+}
+
+element-icon {
+  size: 26px;
+}

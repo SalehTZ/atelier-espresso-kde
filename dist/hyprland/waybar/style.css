@@ -1,0 +1,128 @@
+/* Atelier Espresso — Waybar Floating Islands */
+* {
+  font-family: "Plus Jakarta Sans", "JetBrainsMono Nerd Font", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: #EFE8DC;
+}
+
+/* Left, Center, Right Smoked Espresso Glass Islands */
+.modules-left,
+.modules-center,
+.modules-right {
+  background: rgba(20, 17, 14, 0.84);
+  border: 1px solid rgba(200, 164, 107, 0.28);
+  border-radius: 16px;
+  padding: 2px 10px;
+}
+
+#workspaces {
+  margin: 2px 4px 2px 0;
+}
+
+#workspaces button {
+  padding: 2px 9px;
+  margin: 2px 2px;
+  border-radius: 999px;
+  color: #B8AEA0;
+  background: transparent;
+  transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#workspaces button:hover {
+  color: #EFE8DC;
+  background: rgba(34, 30, 26, 0.9);
+}
+
+#workspaces button.active {
+  color: #12100E;
+  background: #C8A46B;
+  font-weight: 700;
+  padding: 2px 14px;
+}
+
+#workspaces button.urgent {
+  color: #12100E;
+  background: #C9735B;
+}
+
+#window {
+  color: #B8AEA0;
+  padding: 0 8px 0 10px;
+  border-left: 1px solid rgba(244, 236, 224, 0.12);
+}
+
+#custom-tzclock {
+  color: #EFE8DC;
+  font-weight: 600;
+  padding: 0 12px;
+  letter-spacing: 0.2px;
+}
+
+#cpu,
+#memory,
+#pulseaudio,
+#network,
+#language,
+#tray,
+#custom-controlcenter {
+  padding: 0 9px;
+  color: #EFE8DC;
+}
+
+#cpu {
+  color: #EFE8DC;
+}
+
+#memory {
+  color: #D8B780;
+}
+
+#pulseaudio.muted {
+  color: #C9735B;
+}
+
+#network.disconnected {
+  color: #C9735B;
+}
+
+#language {
+  color: #C8A46B;
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(200, 164, 107, 0.14);
+  border-radius: 999px;
+  margin: 4px 4px;
+  padding: 0 8px;
+}
+
+#tray {
+  border-left: 1px solid rgba(244, 236, 224, 0.12);
+  padding-left: 10px;
+}
+
+#custom-controlcenter {
+  color: #C8A46B;
+  padding: 0 6px 0 10px;
+}
+
+tooltip {
+  background: rgba(22, 19, 16, 0.94);
+  border: 1px solid rgba(200, 164, 107, 0.30);
+  border-radius: 12px;
+  color: #EFE8DC;
+}
+
+tooltip label {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 12px;
+  padding: 4px 6px;
+}

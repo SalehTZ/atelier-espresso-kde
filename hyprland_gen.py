@@ -1,0 +1,1088 @@
+"""Generate the side-by-side Hyprland desktop suite from Atelier Espresso tokens.json.
+
+Targets Hyprland 0.53+ (including Ubuntu 26.04 LTS / resolute universe packages),
+using native match:class / match:namespace rule syntax.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+
+def _write(path: Path, content: str, executable: bool = False) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    if executable:
+        os.chmod(path, 0o755)
+
+
+def _strip_h(h: str) -> str:
+    return h.lstrip("#").lower()
+
+
+def _rgb(h: str) -> str:
+    s = _strip_h(h)
+    return f"{int(s[0:2], 16)}, {int(s[2:4], 16)}, {int(s[4:6], 16)}"
+
+
+def build_hyprland(t: dict, dist_root: Path) -> None:
+    c = t["colors"]
+    bg, bd, fg, ac, sm, tm = c["bg"], c["border"], c["fg"], c["accent"], c["semantic"], c["terminal"]
+    ui = t["fonts"]["ui"]
+    mono = t["fonts"]["mono"]
+    hroot = dist_root / "hyprland"
+
+    # 1. hypr/hyprland.conf (Hyprland 0.53+ syntax)
+    hypr_conf = f"""# Atelier Espresso — Hyprland 0.53+ Configuration
+# Blend of Aurora fluid animations + Aylur-style shell UX + Editorial Dark Espresso palette.
+
+# --- Monitors ---
+# Matches HDMI-A-1 100Hz; fallback 'preferred,auto,1' covers other displays / Home machine.
+monitor = HDMI-A-1,1920x1080@100,0x0,1
+monitor = ,preferred,auto,1
+
+# --- Defaults ---
+$terminal = kitty
+$fileManager = dolphin
+$menu = rofi -show drun -theme ~/.config/rofi/atelier-espresso.rasi
+$clipboard = cliphist list | rofi -dmenu -p "Clipboard" -theme ~/.config/rofi/clipboard.rasi | cliphist decode | wl-copy
+$controlCenter = swaync-client -t -sw
+$powerMenu = wlogout -b 5 -c 16 -r 16 -m 120
+$lock = hyprlock
+
+# --- Autostart ---
+exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+exec-once = systemctl --user start hyprpolkitagent || /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
+exec-once = waybar
+exec-once = hyprpaper
+exec-once = hypridle
+exec-once = swaync
+exec-once = nm-applet --indicator
+exec-once = wl-paste --type text --watch cliphist store
+exec-once = wl-paste --type image --watch cliphist store
+
+# --- Environment ---
+env = XCURSOR_SIZE,24
+env = HYPRCURSOR_SIZE,24
+env = QT_QPA_PLATFORM,wayland;xcb
+env = QT_QPA_PLATFORMTHEME,kde
+env = QT_STYLE_OVERRIDE,kvantum-dark
+env = QT_AUTO_SCREEN_SCALE_FACTOR,1
+env = GDK_BACKEND,wayland,x11,*
+env = XDG_CURRENT_DESKTOP,Hyprland
+env = XDG_SESSION_TYPE,wayland
+env = XDG_SESSION_DESKTOP,Hyprland
+
+# --- Input (parity with KDE kxkbrc: us,ir) ---
+input {{
+    kb_layout = us,ir
+    kb_variant = ,
+    kb_options = grp:alt_shift_toggle,grp:ralt_rshift_toggle,grp:win_space_toggle
+    follow_mouse = 1
+    sensitivity = 0
+    repeat_rate = 35
+    repeat_delay = 250
+    touchpad {{
+        natural_scroll = true
+    }}
+}}
+
+# --- Look & Feel (Aurora energy + Atelier Espresso tokens) ---
+general {{
+    gaps_in = 6
+    gaps_out = 12
+    border_size = 2
+    col.active_border = rgba({_strip_h(ac["brass"])}ee) rgba({_strip_h(tm["brightYellow"])}dd) rgba({_strip_h(sm["sage"])}cc) 45deg
+    col.inactive_border = rgba({_strip_h(bd["outer"])}aa)
+    resize_on_border = true
+    allow_tearing = false
+    layout = dwindle
+}}
+
+decoration {{
+    rounding = 12
+    rounding_power = 2
+    active_opacity = 1.0
+    inactive_opacity = 0.96
+    dim_inactive = true
+    dim_strength = 0.14
+
+    shadow {{
+        enabled = true
+        range = 24
+        render_power = 3
+        color = rgba(040302aa)
+        color_inactive = rgba(04030255)
+        offset = 0 4
+    }}
+
+    blur {{
+        enabled = true
+        size = 6
+        passes = 3
+        new_optimizations = true
+        ignore_opacity = true
+        noise = 0.018
+        contrast = 1.04
+        brightness = 0.92
+        vibrancy = 0.18
+    }}
+}}
+
+# --- Fluid Aurora Spring-Bezier Animations ---
+animations {{
+    enabled = true
+    bezier = overshot, 0.05, 0.9, 0.1, 1.05
+    bezier = fluent, 0.22, 1.0, 0.36, 1.0
+    bezier = quick, 0.18, 0.85, 0.28, 1.0
+    bezier = liner, 1, 1, 1, 1
+
+    animation = windows, 1, 5, overshot, slide
+    animation = windowsIn, 1, 5, overshot, popin 86%
+    animation = windowsOut, 1, 4, fluent, popin 88%
+    animation = windowsMove, 1, 4, fluent, slide
+    animation = border, 1, 8, fluent
+    animation = borderangle, 1, 60, liner, loop
+    animation = fade, 1, 4, quick
+    animation = layersIn, 1, 3, fluent, fade
+    animation = layersOut, 1, 2, quick, fade
+    animation = workspaces, 1, 5, overshot, slide
+    animation = specialWorkspace, 1, 4, fluent, slidevert
+}}
+
+dwindle {{
+    pseudotile = true
+    preserve_split = true
+    smart_split = false
+    smart_resizing = true
+}}
+
+master {{
+    new_status = master
+}}
+
+misc {{
+    force_default_wallpaper = 0
+    disable_hyprland_logo = true
+    disable_splash_rendering = true
+    vfr = true
+    animate_manual_resizes = true
+    mouse_move_enables_dpms = true
+    key_press_enables_dpms = true
+}}
+
+# --- Window Rules (Hyprland 0.53+ block syntax) ---
+windowrule {{
+    name = suppress-maximize
+    match:class = .*
+    suppress_event = maximize
+}}
+
+windowrule {{
+    name = float-utilities
+    match:class = ^(pavucontrol|org\\.pulseaudio\\.pavucontrol|nm-connection-editor|blueman-manager|org\\.kde\\.kdeconnect\\..*|org\\.gnome\\.Calculator)$
+    float = on
+    center = on
+}}
+
+windowrule {{
+    name = float-dialogs
+    match:title = ^(Open File|Save File|Confirm|File Operations|Choose Application|Authentication Required)$
+    float = on
+    center = on
+}}
+
+windowrule {{
+    name = kitty-opacity
+    match:class = ^(kitty)$
+    opacity = 0.94 0.88
+}}
+
+# --- Layer Rules (Hyprland 0.53+ match:namespace syntax) ---
+layerrule {{
+    name = blur-waybar
+    match:namespace = ^(waybar)$
+    blur = on
+    ignore_alpha = 0.35
+}}
+
+layerrule {{
+    name = blur-swaync-panel
+    match:namespace = ^(swaync-control-center)$
+    blur = on
+    ignore_alpha = 0.40
+    animation = slide right
+}}
+
+layerrule {{
+    name = blur-swaync-notif
+    match:namespace = ^(swaync-notification-window)$
+    blur = on
+    ignore_alpha = 0.40
+}}
+
+layerrule {{
+    name = blur-rofi
+    match:namespace = ^(rofi)$
+    blur = on
+    ignore_alpha = 0.35
+    dim_around = on
+}}
+
+layerrule {{
+    name = blur-logout
+    match:namespace = ^(logout_dialog)$
+    blur = on
+}}
+
+# --- Keybindings ---
+$mainMod = SUPER
+
+bind = $mainMod, Return, exec, $terminal
+bind = $mainMod, E, exec, $fileManager
+bind = $mainMod, Q, killactive,
+bind = $mainMod, Space, exec, $menu
+bind = $mainMod, R, exec, $menu
+bind = $mainMod, V, exec, $clipboard
+bind = $mainMod, N, exec, $controlCenter
+bind = $mainMod, L, exec, $lock
+bind = $mainMod, Escape, exec, $powerMenu
+bind = $mainMod, T, togglefloating,
+bind = $mainMod, F, fullscreen, 0
+bind = $mainMod, M, fullscreen, 1
+bind = $mainMod, P, pseudo,
+bind = $mainMod SHIFT, J, togglesplit,
+
+# Focus movement (Arrows + HJKL; SUPER+L is lock, SUPER+CTRL+L focuses right)
+bind = $mainMod, left, movefocus, l
+bind = $mainMod, right, movefocus, r
+bind = $mainMod, up, movefocus, u
+bind = $mainMod, down, movefocus, d
+bind = $mainMod, h, movefocus, l
+bind = $mainMod CTRL, l, movefocus, r
+bind = $mainMod, k, movefocus, u
+bind = $mainMod, j, movefocus, d
+
+# Swap windows
+bind = $mainMod SHIFT, left, movewindow, l
+bind = $mainMod SHIFT, right, movewindow, r
+bind = $mainMod SHIFT, up, movewindow, u
+bind = $mainMod SHIFT, down, movewindow, d
+
+# Workspaces 1-9
+bind = $mainMod, 1, workspace, 1
+bind = $mainMod, 2, workspace, 2
+bind = $mainMod, 3, workspace, 3
+bind = $mainMod, 4, workspace, 4
+bind = $mainMod, 5, workspace, 5
+bind = $mainMod, 6, workspace, 6
+bind = $mainMod, 7, workspace, 7
+bind = $mainMod, 8, workspace, 8
+bind = $mainMod, 9, workspace, 9
+
+bind = $mainMod SHIFT, 1, movetoworkspace, 1
+bind = $mainMod SHIFT, 2, movetoworkspace, 2
+bind = $mainMod SHIFT, 3, movetoworkspace, 3
+bind = $mainMod SHIFT, 4, movetoworkspace, 4
+bind = $mainMod SHIFT, 5, movetoworkspace, 5
+bind = $mainMod SHIFT, 6, movetoworkspace, 6
+bind = $mainMod SHIFT, 7, movetoworkspace, 7
+bind = $mainMod SHIFT, 8, movetoworkspace, 8
+bind = $mainMod SHIFT, 9, movetoworkspace, 9
+
+# Scratchpad
+bind = $mainMod, S, togglespecialworkspace, magic
+bind = $mainMod SHIFT, S, exec, grim -g "$(slurp)" - | tee ~/Pictures/Screenshots/shot-$(date +%Y%m%d-%H%M%S).png | wl-copy
+bind = , Print, exec, grim - | tee ~/Pictures/Screenshots/full-$(date +%Y%m%d-%H%M%S).png | wl-copy
+
+# Scroll workspaces
+bind = $mainMod, mouse_down, workspace, e+1
+bind = $mainMod, mouse_up, workspace, e-1
+
+# Move / resize with mouse
+bindm = $mainMod, mouse:272, movewindow
+bindm = $mainMod, mouse:273, resizewindow
+
+# Reload bar/shell quickly (Aylur workflow parity)
+bind = CTRL SHIFT, R, exec, pkill waybar; waybar &
+
+# Media & brightness keys
+bindel = , XF86AudioRaiseVolume, exec, wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+bindel = , XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindl = , XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindl = , XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindel = , XF86MonBrightnessUp, exec, brightnessctl s 5%+
+bindel = , XF86MonBrightnessDown, exec, brightnessctl s 5%-
+bindl = , XF86AudioPlay, exec, playerctl play-pause
+bindl = , XF86AudioNext, exec, playerctl next
+bindl = , XF86AudioPrev, exec, playerctl previous
+"""
+    _write(hroot / "hypr" / "hyprland.conf", hypr_conf)
+
+    # 2. hypr/hyprpaper.conf
+    _write(
+        hroot / "hypr" / "hyprpaper.conf",
+        """preload = ~/.local/share/wallpapers/AtelierEspresso/contents/images/3840x2160.png
+wallpaper = ,~/.local/share/wallpapers/AtelierEspresso/contents/images/3840x2160.png
+splash = false
+ipc = on
+""",
+    )
+
+    # 3. hypr/hyprlock.conf
+    hyprlock_conf = f"""# Atelier Espresso — Hyprlock
+general {{
+    hide_cursor = true
+    grace = 2
+}}
+
+background {{
+    monitor =
+    path = ~/.local/share/wallpapers/AtelierEspresso/contents/images/3840x2160.png
+    color = rgba({_strip_h(bg["void"])}ff)
+    blur_passes = 3
+    blur_size = 7
+    noise = 0.015
+    contrast = 0.95
+    brightness = 0.72
+}}
+
+label {{
+    monitor =
+    text = cmd[update:1000] date +"%H:%M"
+    color = rgba({_strip_h(fg["primary"])}f2)
+    font_size = 92
+    font_family = {ui}
+    position = 0, 120
+    halign = center
+    valign = center
+}}
+
+label {{
+    monitor =
+    text = cmd[update:60000] date +"%A, %d %B"
+    color = rgba({_strip_h(ac["brass"])}dd)
+    font_size = 18
+    font_family = {ui}
+    position = 0, 32
+    halign = center
+    valign = center
+}}
+
+input-field {{
+    monitor =
+    size = 280, 46
+    outline_thickness = 2
+    dots_size = 0.24
+    dots_spacing = 0.28
+    dots_center = true
+    outer_color = rgba({_strip_h(ac["brass"])}99)
+    inner_color = rgba({_strip_h(bg["glassPanel"])}cc)
+    font_color = rgba({_strip_h(fg["primary"])}ff)
+    fade_on_empty = true
+    placeholder_text = <span foreground="#{_strip_h(fg["secondary"])}">Password</span>
+    check_color = rgba({_strip_h(sm["sage"])}cc)
+    fail_color = rgba({_strip_h(sm["terracotta"])}ee)
+    fail_text = <i>$FAIL</i>
+    rounding = 23
+    position = 0, -48
+    halign = center
+    valign = center
+}}
+
+label {{
+    monitor =
+    text = $USER
+    color = rgba({_strip_h(fg["secondary"])}bb)
+    font_size = 13
+    font_family = {mono}
+    position = 0, -108
+    halign = center
+    valign = center
+}}
+"""
+    _write(hroot / "hypr" / "hyprlock.conf", hyprlock_conf)
+
+    # 4. hypr/hypridle.conf
+    _write(
+        hroot / "hypr" / "hypridle.conf",
+        """general {
+    lock_cmd = pidof hyprlock || hyprlock
+    before_sleep_cmd = loginctl lock-session
+    after_sleep_cmd = hyprctl dispatch dpms on
+}
+
+listener {
+    timeout = 300
+    on-timeout = brightnessctl -s set 30%
+    on-resume = brightnessctl -r
+}
+
+listener {
+    timeout = 600
+    on-timeout = loginctl lock-session
+}
+
+listener {
+    timeout = 900
+    on-timeout = hyprctl dispatch dpms off
+    on-resume = hyprctl dispatch dpms on
+}
+""",
+    )
+
+    # 5. Waybar multi-timezone clock script (matches Plasma's Local / Toronto / Tehran wheel-switch!)
+    tz_script = '''#!/usr/bin/env python3
+"""Multi-timezone Waybar clock with scroll-wheel zone cycling and click format toggle."""
+import datetime
+import json
+import pathlib
+import sys
+from zoneinfo import ZoneInfo
+
+STATE = pathlib.Path.home() / ".cache" / "atelier-tz-clock.json"
+ZONES = [
+    ("Asia/Tehran", "Tehran"),
+    ("America/Toronto", "Toronto"),
+    ("LOCAL", "Local"),
+]
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except Exception:
+        return {"idx": 0, "full": False}
+
+
+def save_state(s: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(s), encoding="utf-8")
+
+
+def now_in(tz_key: str) -> datetime.datetime:
+    if tz_key == "LOCAL":
+        return datetime.datetime.now().astimezone()
+    return datetime.datetime.now(ZoneInfo(tz_key))
+
+
+def main() -> None:
+    st = load_state()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "next":
+        st["idx"] = (st.get("idx", 0) + 1) % len(ZONES)
+        save_state(st)
+        return
+    if cmd == "prev":
+        st["idx"] = (st.get("idx", 0) - 1) % len(ZONES)
+        save_state(st)
+        return
+    if cmd == "toggle":
+        st["full"] = not st.get("full", False)
+        save_state(st)
+        return
+
+    tz_key, label = ZONES[st.get("idx", 0) % len(ZONES)]
+    dt = now_in(tz_key)
+    if st.get("full"):
+        text = dt.strftime(f"%Y-%m-%d  %H:%M:%S  ({label})")
+    else:
+        text = dt.strftime(f"%a %d %b  %H:%M:%S  ({label})")
+
+    lines = []
+    for k, name in ZONES:
+        zdt = now_in(k)
+        mark = "● " if k == tz_key else "  "
+        lines.append(f"{mark}{name:<8} {zdt.strftime('%a %H:%M:%S  (%Z)')}")
+    lines.append("")
+    lines.append("Scroll: switch timezone · Click: toggle date")
+
+    print(json.dumps({"text": text, "tooltip": "\\n".join(lines), "class": label.lower()}))
+
+
+if __name__ == "__main__":
+    main()
+'''
+    _write(hroot / "waybar" / "tz-clock.py", tz_script, executable=True)
+
+    # 6. Waybar config.jsonc
+    waybar_cfg = {
+        "layer": "top",
+        "position": "top",
+        "height": 34,
+        "margin-top": 8,
+        "margin-left": 12,
+        "margin-right": 12,
+        "spacing": 8,
+        "modules-left": ["hyprland/workspaces", "hyprland/window"],
+        "modules-center": ["custom/tzclock"],
+        "modules-right": [
+            "cpu",
+            "memory",
+            "pulseaudio",
+            "network",
+            "hyprland/language",
+            "tray",
+            "custom/controlcenter",
+        ],
+        "hyprland/workspaces": {
+            "disable-scroll": False,
+            "all-outputs": True,
+            "format": "{name}",
+            "persistent-workspaces": {"*": 3},
+        },
+        "hyprland/window": {
+            "max-length": 42,
+            "separate-outputs": True,
+            "rewrite": {"": "Desktop"},
+        },
+        "custom/tzclock": {
+            "exec": "~/.config/waybar/tz-clock.py",
+            "return-type": "json",
+            "interval": 1,
+            "on-click": "~/.config/waybar/tz-clock.py toggle",
+            "on-scroll-up": "~/.config/waybar/tz-clock.py next",
+            "on-scroll-down": "~/.config/waybar/tz-clock.py prev",
+            "tooltip": True,
+        },
+        "cpu": {
+            "interval": 2,
+            "format": "  {usage}%",
+            "tooltip": True,
+        },
+        "memory": {
+            "interval": 3,
+            "format": "  {percentage}%",
+            "tooltip-format": "RAM: {used:0.1f}G / {total:0.1f}G\nSwap: {swapUsed:0.1f}G / {swapTotal:0.1f}G",
+        },
+        "pulseaudio": {
+            "format": "{icon}  {volume}%",
+            "format-muted": "󰖁  muted",
+            "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]},
+            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+            "on-click-right": "pavucontrol",
+            "scroll-step": 5,
+        },
+        "network": {
+            "format-wifi": "󰤨  {essid}",
+            "format-ethernet": "󰈀",
+            "format-disconnected": "󰤭",
+            "tooltip-format": "{ifname} · {ipaddr}/{cidr}",
+            "on-click": "nm-connection-editor",
+        },
+        "hyprland/language": {
+            "format": "{}",
+            "format-en": "EN",
+            "format-fa": "FA",
+            "on-click": "hyprctl switchxkblayout current next",
+        },
+        "tray": {
+            "icon-size": 17,
+            "spacing": 8,
+        },
+        "custom/controlcenter": {
+            "format": "󰂚",
+            "tooltip-format": "Control Center (SUPER+N)",
+            "on-click": "swaync-client -t -sw",
+            "on-click-right": "wlogout -b 5 -c 16 -r 16 -m 120",
+        },
+    }
+    _write(hroot / "waybar" / "config.jsonc", json.dumps(waybar_cfg, indent=2) + "\n")
+
+    # 7. Waybar style.css (3 Smoked Espresso Glass islands with 1px Antique Brass rim)
+    waybar_css = f"""/* Atelier Espresso — Waybar Floating Islands */
+* {{
+  font-family: "{ui}", "{mono}", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+}}
+
+window#waybar {{
+  background: transparent;
+  color: {fg["primary"]};
+}}
+
+/* Left, Center, Right Smoked Espresso Glass Islands */
+.modules-left,
+.modules-center,
+.modules-right {{
+  background: rgba({_rgb(bg["glassPanel"])}, 0.84);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.28);
+  border-radius: 16px;
+  padding: 2px 10px;
+}}
+
+#workspaces {{
+  margin: 2px 4px 2px 0;
+}}
+
+#workspaces button {{
+  padding: 2px 9px;
+  margin: 2px 2px;
+  border-radius: 999px;
+  color: {fg["secondary"]};
+  background: transparent;
+  transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}}
+
+#workspaces button:hover {{
+  color: {fg["primary"]};
+  background: rgba({_rgb(bg["surfaceHover"])}, 0.9);
+}}
+
+#workspaces button.active {{
+  color: {fg["onAccent"]};
+  background: {ac["brass"]};
+  font-weight: 700;
+  padding: 2px 14px;
+}}
+
+#workspaces button.urgent {{
+  color: {fg["onAccent"]};
+  background: {sm["terracotta"]};
+}}
+
+#window {{
+  color: {fg["secondary"]};
+  padding: 0 8px 0 10px;
+  border-left: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.12);
+}}
+
+#custom-tzclock {{
+  color: {fg["primary"]};
+  font-weight: 600;
+  padding: 0 12px;
+  letter-spacing: 0.2px;
+}}
+
+#cpu,
+#memory,
+#pulseaudio,
+#network,
+#language,
+#tray,
+#custom-controlcenter {{
+  padding: 0 9px;
+  color: {fg["primary"]};
+}}
+
+#cpu {{
+  color: {fg["primary"]};
+}}
+
+#memory {{
+  color: {ac["brassHover"]};
+}}
+
+#pulseaudio.muted {{
+  color: {sm["terracotta"]};
+}}
+
+#network.disconnected {{
+  color: {sm["terracotta"]};
+}}
+
+#language {{
+  color: {ac["brass"]};
+  font-family: "{mono}", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba({_rgb(ac["brass"])}, 0.14);
+  border-radius: 999px;
+  margin: 4px 4px;
+  padding: 0 8px;
+}}
+
+#tray {{
+  border-left: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.12);
+  padding-left: 10px;
+}}
+
+#custom-controlcenter {{
+  color: {ac["brass"]};
+  padding: 0 6px 0 10px;
+}}
+
+tooltip {{
+  background: rgba({_rgb(bg["glassMenu"])}, 0.94);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.30);
+  border-radius: 12px;
+  color: {fg["primary"]};
+}}
+
+tooltip label {{
+  font-family: "{mono}", monospace;
+  font-size: 12px;
+  padding: 4px 6px;
+}}
+"""
+    _write(hroot / "waybar" / "style.css", waybar_css)
+
+    # 8. SwayNC (Aylur-style slide-out Control Center)
+    swaync_cfg = {
+        "positionX": "right",
+        "positionY": "top",
+        "layer": "overlay",
+        "control-center-layer": "top",
+        "layer-shell": True,
+        "cssPriority": "application",
+        "control-center-margin-top": 10,
+        "control-center-margin-right": 12,
+        "control-center-margin-bottom": 12,
+        "control-center-width": 390,
+        "notification-window-width": 380,
+        "timeout": 6,
+        "timeout-low": 3,
+        "timeout-critical": 0,
+        "fit-to-screen": False,
+        "widgets": [
+            "title",
+            "dnd",
+            "mpris",
+            "volume",
+            "backlight",
+            "buttons-grid",
+            "notifications",
+        ],
+        "widget-config": {
+            "title": {"text": "Control Center", "clear-all-button": True, "button-text": "Clear"},
+            "dnd": {"text": "Do Not Disturb"},
+            "mpris": {"image-size": 68, "image-radius": 10},
+            "volume": {"label": "󰕾", "show-per-app": True},
+            "backlight": {"label": "󰃠"},
+            "buttons-grid": {
+                "actions": [
+                    {"label": "󰤨", "command": "nm-connection-editor"},
+                    {"label": "󰂯", "command": "blueman-manager"},
+                    {"label": "󰕾", "command": "pavucontrol"},
+                    {"label": "󰌾", "command": "hyprlock"},
+                    {"label": "󰐥", "command": "wlogout -b 5 -c 16 -r 16 -m 120"},
+                ]
+            },
+        },
+    }
+    _write(hroot / "swaync" / "config.json", json.dumps(swaync_cfg, indent=2) + "\n")
+
+    swaync_css = f"""/* Atelier Espresso — SwayNC Control Center */
+* {{
+  font-family: "{ui}", "{mono}", sans-serif;
+}}
+
+.control-center {{
+  background: rgba({_rgb(bg["glassPanel"])}, 0.88);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.28);
+  border-radius: 16px;
+  color: {fg["primary"]};
+  padding: 12px;
+}}
+
+.notification-row .notification-background .notification {{
+  background: rgba({_rgb(bg["surface"])}, 0.92);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.12);
+  border-radius: 14px;
+  color: {fg["primary"]};
+}}
+
+.widget-title {{
+  color: {fg["primary"]};
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}}
+
+.widget-title > button {{
+  background: {bg["surface"]};
+  color: {ac["brass"]};
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.30);
+  border-radius: 999px;
+  padding: 4px 12px;
+}}
+
+.widget-dnd > switch {{
+  background: {bg["surfaceActive"]};
+  border-radius: 999px;
+}}
+
+.widget-dnd > switch:checked {{
+  background: {ac["brass"]};
+}}
+
+.widget-mpris {{
+  background: rgba({_rgb(bg["surface"])}, 0.85);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.10);
+  border-radius: 14px;
+  padding: 10px;
+}}
+
+.widget-volume trough,
+.widget-backlight trough {{
+  background: {bg["surfaceActive"]};
+  border-radius: 999px;
+  min-height: 6px;
+}}
+
+.widget-volume highlight,
+.widget-backlight highlight {{
+  background: {ac["brass"]};
+  border-radius: 999px;
+}}
+
+.widget-buttons-grid > flowbox > flowboxchild > button {{
+  background: {bg["surface"]};
+  color: {fg["primary"]};
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.10);
+  border-radius: 12px;
+  padding: 10px 0;
+  margin: 4px;
+  font-size: 18px;
+}}
+
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {{
+  background: {bg["surfaceHover"]};
+  border-color: rgba({_rgb(ac["brass"])}, 0.45);
+  color: {ac["brass"]};
+}}
+"""
+    _write(hroot / "swaync" / "style.css", swaync_css)
+
+    # 9. Rofi launcher & clipboard
+    rofi_rasi = f"""/* Atelier Espresso — Rofi Wayland Launcher */
+* {{
+  font: "{ui} 11";
+  background-color: transparent;
+  text-color: {fg["primary"]};
+}}
+
+window {{
+  width: 560px;
+  background-color: rgba({ _rgb(bg["glassPanel"]) }, 0.90);
+  border: 1px solid;
+  border-color: rgba({ _rgb(ac["brass"]) }, 0.36);
+  border-radius: 18px;
+  padding: 18px;
+}}
+
+inputbar {{
+  background-color: {bg["surface"]};
+  border: 1px solid;
+  border-color: rgba({ _rgb(bd["glassOuterHex"]) }, 0.10);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 0 0 12px 0;
+  spacing: 10px;
+  children: [prompt, entry];
+}}
+
+prompt {{
+  text-color: {ac["brass"]};
+  font: "{ui} Bold 11";
+}}
+
+entry {{
+  placeholder: "Search apps...";
+  placeholder-color: {fg["muted"]};
+}}
+
+listview {{
+  lines: 7;
+  columns: 1;
+  spacing: 4px;
+  scrollbar: false;
+}}
+
+element {{
+  padding: 9px 12px;
+  border-radius: 10px;
+  spacing: 12px;
+}}
+
+element selected {{
+  background-color: rgba({ _rgb(ac["brass"]) }, 0.18);
+  text-color: {fg["primary"]};
+  border: 1px solid;
+  border-color: rgba({ _rgb(ac["brass"]) }, 0.36);
+}}
+
+element-icon {{
+  size: 26px;
+}}
+"""
+    _write(hroot / "rofi" / "atelier-espresso.rasi", rofi_rasi)
+    _write(
+        hroot / "rofi" / "clipboard.rasi",
+        rofi_rasi.replace('placeholder: "Search apps...";', 'placeholder: "Filter clipboard...";')
+        .replace("width: 560px;", "width: 640px;")
+        .replace("lines: 7;", "lines: 10;"),
+    )
+
+    # 10. wlogout
+    wlogout_layout = """{
+    "label" : "lock",
+    "action" : "hyprlock",
+    "text" : "Lock",
+    "keybind" : "l"
+}
+{
+    "label" : "suspend",
+    "action" : "systemctl suspend",
+    "text" : "Suspend",
+    "keybind" : "s"
+}
+{
+    "label" : "logout",
+    "action" : "hyprctl dispatch exit",
+    "text" : "Logout",
+    "keybind" : "e"
+}
+{
+    "label" : "reboot",
+    "action" : "systemctl reboot",
+    "text" : "Reboot",
+    "keybind" : "r"
+}
+{
+    "label" : "shutdown",
+    "action" : "systemctl poweroff",
+    "text" : "Shutdown",
+    "keybind" : "p"
+}
+"""
+    _write(hroot / "wlogout" / "layout", wlogout_layout)
+    wlogout_css = f"""* {{
+  font-family: "{ui}", sans-serif;
+  font-size: 16px;
+  background-image: none;
+  box-shadow: none;
+}}
+
+window {{
+  background-color: rgba({_rgb(bg["void"])}, 0.80);
+}}
+
+button {{
+  color: {fg["primary"]};
+  background-color: rgba({_rgb(bg["surface"])}, 0.88);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.14);
+  border-radius: 18px;
+  margin: 12px;
+  padding: 24px;
+}}
+
+button:hover,
+button:focus {{
+  background-color: rgba({_rgb(ac["brass"])}, 0.22);
+  border: 1px solid {ac["brass"]};
+  color: {ac["brassHover"]};
+}}
+"""
+    _write(hroot / "wlogout" / "style.css", wlogout_css)
+
+    # 11. Kitty (primary terminal, Aurora parity)
+    kitty_conf = f"""# Atelier Espresso — Kitty
+font_family      {mono}
+font_size        11.0
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+
+background_opacity 0.88
+background_blur    1
+window_padding_width 14
+confirm_os_window_close 0
+cursor_shape     beam
+cursor_blink_interval 0.6
+
+foreground       {fg["primary"]}
+background       {bg["canvas"]}
+selection_foreground {fg["onAccent"]}
+selection_background {ac["brass"]}
+cursor           {ac["brass"]}
+cursor_text_color {bg["canvas"]}
+url_color        {sm["link"]}
+
+active_tab_foreground   {fg["onAccent"]}
+active_tab_background   {ac["brass"]}
+inactive_tab_foreground {fg["secondary"]}
+inactive_tab_background {bg["surface"]}
+
+color0  {tm["black"]}
+color1  {tm["red"]}
+color2  {tm["green"]}
+color3  {tm["yellow"]}
+color4  {tm["blue"]}
+color5  {tm["magenta"]}
+color6  {tm["cyan"]}
+color7  {tm["white"]}
+color8  {tm["brightBlack"]}
+color9  {tm["brightRed"]}
+color10 {tm["brightGreen"]}
+color11 {tm["brightYellow"]}
+color12 {tm["brightBlue"]}
+color13 {tm["brightMagenta"]}
+color14 {tm["brightCyan"]}
+color15 {tm["brightWhite"]}
+"""
+    _write(hroot / "kitty" / "kitty.conf", kitty_conf)
+
+    # 12. Fastfetch (Aurora flair)
+    ff_cfg = {
+        "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+        "logo": {"padding": {"top": 1, "left": 2}},
+        "display": {"separator": "  ·  ", "color": {"keys": "yellow", "title": "yellow"}},
+        "modules": ["title", "separator", "os", "kernel", "wm", "terminal", "cpu", "memory", "uptime", "break", "colors"],
+    }
+    _write(hroot / "fastfetch" / "config.jsonc", json.dumps(ff_cfg, indent=2) + "\n")
+
+    # 13. Cava (brass -> sage -> terracotta audio visualizer)
+    cava_conf = f"""[general]
+framerate = 60
+bars = 32
+
+[color]
+gradient = 1
+gradient_count = 4
+gradient_color_1 = '{sm["sage"]}'
+gradient_color_2 = '{ac["brass"]}'
+gradient_color_3 = '{sm["ochre"]}'
+gradient_color_4 = '{sm["terracotta"]}'
+"""
+    _write(hroot / "cava" / "config", cava_conf)
+
+    # 14. btop theme
+    btop_theme = f"""# Atelier Espresso — btop theme
+theme[main_bg]="{bg['canvas']}"
+theme[main_fg]="{fg['primary']}"
+theme[title]="{ac['brass']}"
+theme[hi_fg]="{ac['brassHover']}"
+theme[selected_bg]="{ac['brassSoft']}"
+theme[selected_fg]="{ac['brassHover']}"
+theme[inactive_fg]="{fg['muted']}"
+theme[proc_misc]="{sm['sage']}"
+theme[cpu_box]="{ac['brass']}"
+theme[mem_box]="{sm['sage']}"
+theme[net_box]="{sm['link']}"
+theme[proc_box]="{bd['outerStrong']}"
+theme[div_line]="{bd['subtle']}"
+theme[temp_start]="{sm['sage']}"
+theme[temp_mid]="{sm['ochre']}"
+theme[temp_end]="{sm['terracotta']}"
+theme[cpu_start]="{sm['sage']}"
+theme[cpu_mid]="{ac['brass']}"
+theme[cpu_end]="{sm['terracotta']}"
+theme[free_start]="{sm['sage']}"
+theme[free_mid]="{sm['sage']}"
+theme[free_end]="{ac['brass']}"
+theme[used_start]="{ac['brass']}"
+theme[used_mid]="{sm['ochre']}"
+theme[used_end]="{sm['terracotta']}"
+theme[download_start]="{sm['link']}"
+theme[download_end]="{ac['brass']}"
+theme[upload_start]="{sm['sage']}"
+theme[upload_end]="{sm['ochre']}"
+"""
+    _write(hroot / "btop" / "themes" / "atelier-espresso.theme", btop_theme)

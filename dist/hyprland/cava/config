@@ -1,0 +1,11 @@
+[general]
+framerate = 60
+bars = 32
+
+[color]
+gradient = 1
+gradient_count = 4
+gradient_color_1 = '#8FA68B'
+gradient_color_2 = '#C8A46B'
+gradient_color_3 = '#D49B54'
+gradient_color_4 = '#C9735B'

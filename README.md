@@ -51,6 +51,16 @@ All app themes are prebuilt in `dist/apps/`:
 - **Starship**: copy `dist/apps/zsh/atelier-espresso-starship.toml` to `~/.config/starship.toml`.
 - **Panel Colorizer (Hyprland-style floating islands)**: install [`luisbocanegra.panel.colorizer`](https://github.com/luisbocanegra/plasma-panel-colorizer) and copy `dist/apps/panel-colorizer/atelier-espresso-islands/` into `~/.config/panel-colorizer/presets/`, then enable **Widget islands** (`org.kde.plasma.panelspacer` separator).
 
+## Side-by-Side Hyprland Suite
+
+Also includes a complete **Hyprland `0.53+`** setup (Aurora spring-bezier animations + Aylur-style shell UX using `waybar`, `swaync`, `rofi`, `wlogout`, `hyprlock`, `hypridle`, `hyprpaper`, `kitty`, `fastfetch`, `cava`, and `btop`) generated from the same `tokens.json` — leaves KDE Plasma untouched:
+
+```bash
+./install-hyprland.sh
+```
+
+The installer backs up any existing configs and prints the exact one-line `sudo apt install` command for any missing Ubuntu 26.04 packages. Pick **Hyprland** or **Plasma (Wayland)** at the login screen anytime.
+
 ## Rollback
 
 Every run of `./install.sh` saves a timestamped snapshot in `~/.local/share/atelier-espresso-backups/`.
