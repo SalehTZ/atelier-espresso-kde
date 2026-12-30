@@ -107,6 +107,19 @@ Roll back at any time — even from another session or a TTY — with:
 
 The restore script wipes and restores those config dirs, stops leftover `ags`/`eww` shells, reloads Hyprland and restarts `xdg-desktop-portal`. **Plasma is still installed as a fallback:** if Hyprland won't start after a theme experiment, pick **Plasma (Wayland)** on the SDDM login screen (or switch to a TTY with `Ctrl+Alt+F3`) and run the restore script from there.
 
+### Keeping KDE parity (prevent keyring / file-association / autostart issues)
+
+`install-hyprland.sh` wires up the KDE integration points for you:
+
+- `pam_kwallet_init` runs at login so `org.freedesktop.secrets` and the portal Secret interface are available.
+- `portals.conf` routes the XDG Secret portal to KWallet (Chrome, Chromium & portal-based apps keep their keys).
+- `xdg-autostart.py` launches your `~/.config/autostart` apps (KDE-written entries included).
+- `XDG_MENU_PREFIX=plasma-`, `XDG_DATA_DIRS`, `XDG_CONFIG_DIRS` make Dolphin/kde-open find Okular and the right app for every file.
+- `fix-electron-keyring.sh` adds `--password-store=kwallet6` to Electron/Chromium launchers (Brave, VS Code and its forks, Obsidian, OpenCode, Antigravity, Discord, …) and `"password-store": "kwallet6"` to VS Code-style `argv.json` files, so they read their existing KWallet keys instead of prompting about the OS keyring. Chrome/Chromium are left alone because they use the Secret portal.
+- `hyprland-doctor.sh` checks all of the above (wallet bus name, portal Secret, XDG menu env, autostart hook, Electron flags, snapshots) and tells you what to fix.
+
+If you install a new Electron/Chromium app and it asks for a keyring or logs you out, run `./hyprland-doctor.sh`, then `./fix-electron-keyring.sh`; for apps not in its list, launch them with `--password-store=kwallet6` (or add that flag to their `.desktop` file). Re-run `./hyprland-doctor.sh` after updates or when switching themes.
+
 ## Customize & Rebuild
 
 Every color, radius, and font is defined in [`tokens.json`](tokens.json). `dist/` is prebuilt so users do not need to rebuild to install.

@@ -20,6 +20,8 @@ tar -czf "$OUT_PATH" \
   install-hyprland.sh \
   backup-hyprland.sh \
   restore-hyprland.sh \
+  fix-electron-keyring.sh \
+  hyprland-doctor.sh \
   uninstall.sh \
   tokens.json \
   build.py \

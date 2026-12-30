@@ -83,6 +83,11 @@ else
   fi
 fi
 
+# Keep Electron/Chromium apps (Brave, VS Code & forks, Obsidian, ...) on KWallet6 under Hyprland
+if [[ -x "$SCRIPT_DIR/fix-electron-keyring.sh" ]]; then
+  "$SCRIPT_DIR/fix-electron-keyring.sh" || true
+fi
+
 echo ""
 echo "[done] Atelier Espresso Hyprland configs installed to ~/.config/."
 echo "[info] KDE Plasma configs were NOT touched. Pick 'Hyprland' or 'Plasma (Wayland)' at login."
