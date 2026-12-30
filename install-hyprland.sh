@@ -12,7 +12,7 @@ if [[ ! -d "$HYPR_DIST" ]]; then
   exit 1
 fi
 
-DIRS=(hypr waybar swaync rofi wlogout kitty fastfetch cava btop)
+DIRS=(hypr waybar swaync rofi wlogout kitty fastfetch cava btop xdg-desktop-portal)
 
 # 1. Back up any pre-existing configs (KDE Plasma configs are NEVER touched)
 mkdir -p "$BACKUP_DIR"
@@ -30,7 +30,7 @@ for d in "${DIRS[@]}"; do
 done
 # Expand ~ to explicit $HOME in hyprpaper.conf (hyprpaper 0.8 requires literal path)
 sed -i "s|~/.local/share/|$HOME/.local/share/|g" "$HOME/.config/hypr/hyprpaper.conf"
-chmod +x "$HOME/.config/waybar/tz-clock.py"
+chmod +x "$HOME/.config/waybar/tz-clock.py" "$HOME/.config/hypr/shortcuts.sh"
 mkdir -p "$HOME/Pictures/Screenshots"
 
 # Guard Ubuntu 26.04 global systemd user units so they NEVER start inside KDE Plasma

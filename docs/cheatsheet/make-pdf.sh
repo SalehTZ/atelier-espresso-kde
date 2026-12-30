@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Regenerate the printable A5 cheatsheet PDF from the HTML source.
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HTML="$DIR/atelier-espresso-shortcuts-a5.html"
+PDF="$DIR/atelier-espresso-shortcuts-a5.pdf"
+
+for bin in google-chrome-stable google-chrome chromium chromium-browser; do
+  if command -v "$bin" >/dev/null 2>&1; then
+    "$bin" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
+      --print-to-pdf="$PDF" "file://$HTML" >/dev/null 2>&1
+    echo "[ok] $PDF"
+    exit 0
+  fi
+done
+
+echo "[error] No Chromium-based browser found (google-chrome or chromium)." >&2
+exit 1

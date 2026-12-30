@@ -1,0 +1,41 @@
+Apps
+  SUPER + Return ............ Terminal (kitty)
+  SUPER + E ................. File manager (Dolphin)
+  SUPER + Space / R ......... App launcher (rofi)
+  SUPER + V ................. Clipboard history
+  SUPER + N ................. Notification / control center
+  SUPER + Escape ............ Power menu (wlogout)
+  SUPER + L ................. Lock screen
+  SUPER + / ................. This shortcut sheet
+
+Windows
+  SUPER + Q / Alt + F4 ...... Close active window
+  SUPER + F ................. Fullscreen
+  SUPER + M ................. Maximize (keeps bar + gaps)
+  SUPER + T ................. Toggle floating
+  SUPER + P ................. Toggle pseudo-tile (dwindle)
+  SUPER + SHIFT + J ......... Toggle split direction
+  SUPER + C ................. Center floating window
+  SUPER + SHIFT + arrows .... Swap window with neighbor
+  SUPER + SHIFT + HJKL ...... Swap window with neighbor
+  SUPER + arrows / HJKL ..... Move focus
+  SUPER + CTRL + L .......... Move focus right (SUPER+L is lock)
+  Alt + Tab / SUPER + Tab ... Cycle windows
+  Alt + SHIFT + Tab ......... Cycle windows backwards
+  SUPER + CTRL + arrows ..... Resize active window
+  SUPER + ALT + HJKL ........ Resize active window
+  SUPER/Alt + LMB drag ...... Move window with mouse
+  SUPER/Alt + RMB drag ...... Resize window with mouse
+
+Workspaces
+  SUPER + 1..9 .............. Go to workspace 1-9
+  SUPER + SHIFT + 1..9 ...... Move active window to workspace
+  SUPER + S ................. Toggle scratchpad (special workspace)
+  SUPER + mouse wheel ....... Cycle workspaces
+  Alt + Shift / RAlt+RShift . Switch keyboard layout (us / ir)
+
+Screenshots & Shell
+  SUPER + SHIFT + S ......... Region screenshot → file + clipboard
+  Print ..................... Full screenshot → file + clipboard
+  CTRL + SHIFT + R .......... Restart waybar
+  XF86 media keys ........... Volume, mic mute, brightness, play/pause

@@ -54,6 +54,8 @@ $lock = hyprlock
 
 # --- Autostart ---
 exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+# Unlock KDE wallet (auto-created at KDE login) so org.freedesktop.secrets works without a password prompt
+exec-once = /usr/share/libpam-kwallet-common/pam_kwallet_init
 exec-once = systemctl --user start hyprpolkitagent || /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
 exec-once = pgrep -x waybar >/dev/null || waybar
 exec-once = pgrep -x hyprpaper >/dev/null || hyprpaper
@@ -80,7 +82,8 @@ env = XDG_SESSION_DESKTOP,Hyprland
 input {{
     kb_layout = us,ir
     kb_variant = ,
-    kb_options = grp:alt_shift_toggle,grp:ralt_rshift_toggle,grp:win_space_toggle
+    # NOTE: no grp:win_space_toggle — it clashes with SUPER+Space (app launcher).
+    kb_options = grp:alt_shift_toggle,grp:ralt_rshift_toggle
     follow_mouse = 1
     sensitivity = 0
     repeat_rate = 35
@@ -244,6 +247,8 @@ $mainMod = SUPER
 bind = $mainMod, Return, exec, $terminal
 bind = $mainMod, E, exec, $fileManager
 bind = $mainMod, Q, killactive,
+bind = ALT, F4, killactive,
+bind = $mainMod, slash, exec, ~/.config/hypr/shortcuts.sh
 bind = $mainMod, Space, exec, $menu
 bind = $mainMod, R, exec, $menu
 bind = $mainMod, V, exec, $clipboard
@@ -254,6 +259,7 @@ bind = $mainMod, T, togglefloating,
 bind = $mainMod, F, fullscreen, 0
 bind = $mainMod, M, fullscreen, 1
 bind = $mainMod, P, pseudo,
+bind = $mainMod, C, centerwindow,
 bind = $mainMod SHIFT, J, togglesplit,
 
 # Focus movement (Arrows + HJKL; SUPER+L is lock, SUPER+CTRL+L focuses right)
@@ -266,11 +272,31 @@ bind = $mainMod CTRL, l, movefocus, r
 bind = $mainMod, k, movefocus, u
 bind = $mainMod, j, movefocus, d
 
-# Swap windows
+# Swap windows (move window around the layout)
 bind = $mainMod SHIFT, left, movewindow, l
 bind = $mainMod SHIFT, right, movewindow, r
 bind = $mainMod SHIFT, up, movewindow, u
 bind = $mainMod SHIFT, down, movewindow, d
+bind = $mainMod SHIFT, h, movewindow, l
+bind = $mainMod SHIFT, l, movewindow, r
+bind = $mainMod SHIFT, k, movewindow, u
+bind = $mainMod SHIFT, j, movewindow, d
+
+# Resize active window (keyboard)
+bind = $mainMod CTRL, left, resizeactive, -60 0
+bind = $mainMod CTRL, right, resizeactive, 60 0
+bind = $mainMod CTRL, up, resizeactive, 0 -60
+bind = $mainMod CTRL, down, resizeactive, 0 60
+bind = $mainMod ALT, h, resizeactive, -60 0
+bind = $mainMod ALT, l, resizeactive, 60 0
+bind = $mainMod ALT, k, resizeactive, 0 -60
+bind = $mainMod ALT, j, resizeactive, 0 60
+
+# Cycle windows (most-recently used)
+bind = ALT, Tab, cyclenext,
+bind = ALT SHIFT, Tab, cyclenext, prev
+bind = $mainMod, Tab, cyclenext,
+bind = $mainMod SHIFT, Tab, cyclenext, prev
 
 # Workspaces 1-9
 bind = $mainMod, 1, workspace, 1
@@ -302,9 +328,11 @@ bind = , Print, exec, grim - | tee ~/Pictures/Screenshots/full-$(date +%Y%m%d-%H
 bind = $mainMod, mouse_down, workspace, e+1
 bind = $mainMod, mouse_up, workspace, e-1
 
-# Move / resize with mouse
+# Move / resize with mouse (hold SUPER or ALT)
 bindm = $mainMod, mouse:272, movewindow
 bindm = $mainMod, mouse:273, resizewindow
+bindm = ALT, mouse:272, movewindow
+bindm = ALT, mouse:273, resizewindow
 
 # Reload bar/shell quickly (Aylur workflow parity)
 bind = CTRL SHIFT, R, exec, pkill waybar; waybar &
@@ -321,6 +349,66 @@ bindl = , XF86AudioNext, exec, playerctl next
 bindl = , XF86AudioPrev, exec, playerctl previous
 """
     _write(hroot / "hypr" / "hyprland.conf", hypr_conf)
+
+    # 1b. hypr/shortcuts.sh + shortcuts.txt (SUPER + / rofi cheat sheet)
+    shortcuts_sh = '''#!/usr/bin/env bash
+# Atelier Espresso — keyboard shortcut cheat sheet (SUPER + /)
+exec rofi -no-custom -i -dmenu -p "Shortcuts" \\
+  -theme ~/.config/rofi/atelier-espresso.rasi \\
+  < ~/.config/hypr/shortcuts.txt
+'''
+    _write(hroot / "hypr" / "shortcuts.sh", shortcuts_sh, executable=True)
+    shortcuts_txt = """Apps
+  SUPER + Return ............ Terminal (kitty)
+  SUPER + E ................. File manager (Dolphin)
+  SUPER + Space / R ......... App launcher (rofi)
+  SUPER + V ................. Clipboard history
+  SUPER + N ................. Notification / control center
+  SUPER + Escape ............ Power menu (wlogout)
+  SUPER + L ................. Lock screen
+  SUPER + / ................. This shortcut sheet
+
+Windows
+  SUPER + Q / Alt + F4 ...... Close active window
+  SUPER + F ................. Fullscreen
+  SUPER + M ................. Maximize (keeps bar + gaps)
+  SUPER + T ................. Toggle floating
+  SUPER + P ................. Toggle pseudo-tile (dwindle)
+  SUPER + SHIFT + J ......... Toggle split direction
+  SUPER + C ................. Center floating window
+  SUPER + SHIFT + arrows .... Swap window with neighbor
+  SUPER + SHIFT + HJKL ...... Swap window with neighbor
+  SUPER + arrows / HJKL ..... Move focus
+  SUPER + CTRL + L .......... Move focus right (SUPER+L is lock)
+  Alt + Tab / SUPER + Tab ... Cycle windows
+  Alt + SHIFT + Tab ......... Cycle windows backwards
+  SUPER + CTRL + arrows ..... Resize active window
+  SUPER + ALT + HJKL ........ Resize active window
+  SUPER/Alt + LMB drag ...... Move window with mouse
+  SUPER/Alt + RMB drag ...... Resize window with mouse
+
+Workspaces
+  SUPER + 1..9 .............. Go to workspace 1-9
+  SUPER + SHIFT + 1..9 ...... Move active window to workspace
+  SUPER + S ................. Toggle scratchpad (special workspace)
+  SUPER + mouse wheel ....... Cycle workspaces
+  Alt + Shift / RAlt+RShift . Switch keyboard layout (us / ir)
+
+Screenshots & Shell
+  SUPER + SHIFT + S ......... Region screenshot → file + clipboard
+  Print ..................... Full screenshot → file + clipboard
+  CTRL + SHIFT + R .......... Restart waybar
+  XF86 media keys ........... Volume, mic mute, brightness, play/pause
+"""
+    _write(hroot / "hypr" / "shortcuts.txt", shortcuts_txt)
+
+    # 1c. xdg-desktop-portal — make the Secret portal (KWallet) available under Hyprland
+    # so Chromium/Chrome/Electron keep their keyring-encrypted sessions and passwords.
+    portals_conf = """[preferred]
+default=hyprland;gtk
+org.freedesktop.impl.portal.Secret=kwallet
+"""
+    _write(hroot / "xdg-desktop-portal" / "portals.conf", portals_conf)
 
     # 2. hypr/hyprpaper.conf (hyprpaper 0.8+ block syntax)
     _write(

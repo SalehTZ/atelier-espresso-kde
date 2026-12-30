@@ -61,6 +61,14 @@ Also includes a complete **Hyprland `0.53+`** setup (Aurora spring-bezier animat
 
 The installer backs up any existing configs and prints the exact one-line `sudo apt install` command for any missing Ubuntu 26.04 packages. Pick **Hyprland** or **Plasma (Wayland)** at the login screen anytime.
 
+Hyprland suite highlights:
+
+- **Complete window management** — `Alt+F4` or `SUPER+Q` closes; `SUPER+SHIFT+arrows/HJKL` swaps tiles; `SUPER+CTRL+arrows` or `SUPER+ALT+HJKL` resizes; `Alt+Tab` / `SUPER+Tab` cycles windows; hold `SUPER` or `Alt` and drag LMB/RMB to move or resize with the mouse.
+- **Built-in shortcut sheet** — `SUPER+/` opens a searchable rofi cheat sheet generated from `dist/hyprland/hypr/shortcuts.txt`.
+- **Printable A5 cheat sheet** — [`docs/cheatsheet/atelier-espresso-shortcuts-a5.pdf`](docs/cheatsheet/atelier-espresso-shortcuts-a5.pdf) ([HTML source](docs/cheatsheet/atelier-espresso-shortcuts-a5.html), rebuild with `docs/cheatsheet/make-pdf.sh`).
+- **KDE Wallet bridge** — `pam_kwallet_init` runs at Hyprland login and `xdg-desktop-portal` routes the Secret portal to KWallet, so Chromium-based apps (Chrome, Brave, Electron) keep their keyring-encrypted sessions and saved passwords when switching between Plasma and Hyprland.
+- **Brave note** — if Brave started under Plasma, launch it with `--password-store=kwallet6` (or add that flag to its `.desktop` file) so it keeps reading `Brave Keys → Brave Safe Storage` from KWallet instead of falling back to the basic store.
+
 ## Rollback
 
 Every run of `./install.sh` saves a timestamped snapshot in `~/.local/share/atelier-espresso-backups/`.

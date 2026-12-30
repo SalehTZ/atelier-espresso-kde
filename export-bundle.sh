@@ -15,6 +15,7 @@ tar -czf "$OUT_PATH" \
   -C "$SCRIPT_DIR" \
   --transform='s,^,atelier-espresso-kde/,' \
   dist \
+  docs/cheatsheet \
   install.sh \
   install-hyprland.sh \
   uninstall.sh \
