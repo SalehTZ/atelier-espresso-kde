@@ -1366,9 +1366,9 @@ def build_icons(t: dict) -> None:
 
     index_theme = f"""[Icon Theme]
 Name={t['meta']['iconName']}
-Comment=Minimal dark espresso folders and file icons with Antique Brass accents
+Comment=Minimal dark espresso folders, file icons, and Phosphor Light status glyphs
 Inherits=Papirus-Dark,breeze-dark,hicolor
-Directories=scalable/places,scalable/mimetypes
+Directories=scalable/places,scalable/mimetypes,scalable/status
 
 [scalable/places]
 Size=64
@@ -1383,6 +1383,13 @@ MinSize=16
 MaxSize=256
 Type=Scalable
 Context=MimeTypes
+
+[scalable/status]
+Size=22
+MinSize=16
+MaxSize=64
+Type=Scalable
+Context=Status
 """
     write_text(icon_root / "index.theme", index_theme)
 
@@ -1473,6 +1480,183 @@ Context=MimeTypes
     }
     for mname, (lbl, acc, gl) in mime_defs.items():
         write_text(mimes / f"{mname}.svg", make_mimetype_svg(t, lbl, acc, gl))
+
+    build_phosphor_icons(t)
+
+
+def _phosphor_inner(name: str) -> str:
+    """Extract inner SVG path markup from a vendored Phosphor Light 256x256 icon."""
+    p = ROOT / "vendor" / "phosphor-light" / f"{name}.svg"
+    txt = p.read_text(encoding="utf-8")
+    m = re.search(r'<svg[^>]*>(.*)</svg>', txt, re.DOTALL)
+    return m.group(1).strip() if m else ""
+
+
+def _make_status_svg(t: dict, ph_name: str, color_hex: str, css_class: str = "ColorScheme-Text") -> str:
+    inner = _phosphor_inner(ph_name)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+  <defs>{_color_scheme_style(t)}</defs>
+  <rect width="22" height="22" fill="none" stroke="none"/>
+  <g transform="translate(2,2) scale({18 / 256:.6f})" class="{css_class}" fill="{color_hex}">
+    {inner}
+  </g>
+</svg>
+"""
+
+
+def _make_plasma_icon_sheet(t: dict, entries: list[tuple[str, str, int, str]]) -> str:
+    """Build a multi-ID Plasma desktoptheme/icons/*.svgz sheet from Phosphor Light glyphs.
+    Each entry: (element_id, phosphor_name, box_size, color_hex)
+    """
+    groups = []
+    x = 0
+    max_h = 0
+    for eid, ph_name, size, col in entries:
+        pad = 2 if size >= 22 else 1
+        sc = (size - 2 * pad) / 256.0
+        inner = _phosphor_inner(ph_name)
+        groups.append(
+            f'  <g id="{eid}" transform="translate({x},0)">'
+            f'<rect width="{size}" height="{size}" fill="none" stroke="none"/>'
+            f'<g transform="translate({pad},{pad}) scale({sc:.6f})" fill="{col}">{inner}</g>'
+            f'</g>'
+        )
+        x += size + 4
+        max_h = max(max_h, size)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="{x}" height="{max_h}" viewBox="0 0 {x} {max_h}">
+  <defs>{_color_scheme_style(t)}</defs>
+{chr(10).join(groups)}
+</svg>
+"""
+
+
+def build_phosphor_icons(t: dict) -> None:
+    """Populate AtelierEspresso-Icons/scalable/status and Plasma desktoptheme/icons/ with Phosphor Light (MIT)."""
+    c = t["colors"]
+    iv = c["fg"]["primary"]
+    stone = c["fg"]["secondary"]
+    muted = c["fg"]["muted"]
+    brass = c["accent"]["brass"]
+    sage = c["semantic"]["sage"]
+    terra = c["semantic"]["terracotta"]
+    ochre = c["semantic"]["ochre"]
+
+    status_dir = DIST / "icons" / t["meta"]["iconTheme"] / "scalable" / "status"
+    status_dir.mkdir(parents=True, exist_ok=True)
+    status_map = {
+        # Volume (full 100% opacity, muted speaker in Smoked Terracotta so it never vanishes!)
+        "audio-volume-muted-symbolic": ("speaker-slash-light", terra, "ColorScheme-NegativeText"),
+        "audio-volume-muted": ("speaker-slash-light", terra, "ColorScheme-NegativeText"),
+        "audio-volume-muted-panel": ("speaker-slash-light", terra, "ColorScheme-NegativeText"),
+        "audio-volume-off": ("speaker-none-light", stone, "ColorScheme-Text"),
+        "audio-volume-low-symbolic": ("speaker-low-light", iv, "ColorScheme-Text"),
+        "audio-volume-low": ("speaker-low-light", iv, "ColorScheme-Text"),
+        "audio-volume-low-panel": ("speaker-low-light", iv, "ColorScheme-Text"),
+        "audio-volume-medium-symbolic": ("speaker-high-light", iv, "ColorScheme-Text"),
+        "audio-volume-medium": ("speaker-high-light", iv, "ColorScheme-Text"),
+        "audio-volume-medium-panel": ("speaker-high-light", iv, "ColorScheme-Text"),
+        "audio-volume-high-symbolic": ("speaker-high-light", iv, "ColorScheme-Text"),
+        "audio-volume-high": ("speaker-high-light", iv, "ColorScheme-Text"),
+        "audio-volume-high-panel": ("speaker-high-light", iv, "ColorScheme-Text"),
+        "audio-volume-high-warning": ("speaker-high-light", ochre, "ColorScheme-NeutralText"),
+        "audio-volume-high-danger": ("speaker-high-light", terra, "ColorScheme-NegativeText"),
+        "audio-input-microphone-symbolic": ("microphone-light", iv, "ColorScheme-Text"),
+        "audio-input-microphone-muted-symbolic": ("microphone-slash-light", terra, "ColorScheme-NegativeText"),
+        "audio-input-microphone-muted": ("microphone-slash-light", terra, "ColorScheme-NegativeText"),
+        # Clipboard
+        "klipper-symbolic": ("clipboard-text-light", iv, "ColorScheme-Text"),
+        "klipper": ("clipboard-text-light", iv, "ColorScheme-Text"),
+        # Notifications
+        "notification-empty": ("bell-light", iv, "ColorScheme-Text"),
+        "notification-inactive": ("bell-light", stone, "ColorScheme-Text"),
+        "notification-active": ("bell-ringing-light", brass, "ColorScheme-Highlight"),
+        "notification-disabled": ("bell-slash-light", muted, "ColorScheme-Text"),
+        "preferences-desktop-notification": ("bell-light", iv, "ColorScheme-Text"),
+        # Network
+        "network-wired-activated-symbolic": ("network-light", iv, "ColorScheme-Text"),
+        "network-wired-symbolic": ("network-light", iv, "ColorScheme-Text"),
+        "network-wired": ("network-light", iv, "ColorScheme-Text"),
+        "network-wireless-signal-excellent-symbolic": ("wifi-high-light", iv, "ColorScheme-Text"),
+        "network-wireless-100": ("wifi-high-light", iv, "ColorScheme-Text"),
+        "network-wireless-signal-good-symbolic": ("wifi-medium-light", iv, "ColorScheme-Text"),
+        "network-wireless-60": ("wifi-medium-light", iv, "ColorScheme-Text"),
+        "network-wireless-signal-weak-symbolic": ("wifi-low-light", ochre, "ColorScheme-NeutralText"),
+        "network-wireless-20": ("wifi-low-light", ochre, "ColorScheme-NeutralText"),
+        "network-wireless-disconnected-symbolic": ("wifi-slash-light", terra, "ColorScheme-NegativeText"),
+        # Bluetooth
+        "preferences-system-bluetooth-symbolic": ("bluetooth-light", iv, "ColorScheme-Text"),
+        "network-bluetooth-symbolic": ("bluetooth-light", iv, "ColorScheme-Text"),
+        "preferences-system-bluetooth-activated-symbolic": ("bluetooth-connected-light", brass, "ColorScheme-Highlight"),
+        "network-bluetooth-activated-symbolic": ("bluetooth-connected-light", brass, "ColorScheme-Highlight"),
+        "preferences-system-bluetooth-inactive-symbolic": ("bluetooth-slash-light", muted, "ColorScheme-Text"),
+        # KDE Connect, Brightness, Camera, Printer, Vault, Battery
+        "kdeconnect-tray-symbolic": ("device-mobile-light", iv, "ColorScheme-Text"),
+        "kdeconnect": ("device-mobile-light", iv, "ColorScheme-Text"),
+        "brightness-high": ("sun-light", iv, "ColorScheme-Text"),
+        "brightness-low": ("sun-dim-light", stone, "ColorScheme-Text"),
+        "camera-on": ("camera-light", iv, "ColorScheme-Text"),
+        "printer-symbolic": ("printer-light", iv, "ColorScheme-Text"),
+        "plasmavault": ("vault-light", brass, "ColorScheme-Highlight"),
+        "battery-full": ("battery-full-light", sage, "ColorScheme-PositiveText"),
+        "battery-100": ("battery-full-light", sage, "ColorScheme-PositiveText"),
+        "battery-good": ("battery-high-light", iv, "ColorScheme-Text"),
+        "battery-080": ("battery-high-light", iv, "ColorScheme-Text"),
+        "battery-low": ("battery-low-light", ochre, "ColorScheme-NeutralText"),
+        "battery-040": ("battery-low-light", ochre, "ColorScheme-NeutralText"),
+        "battery-caution": ("battery-warning-light", terra, "ColorScheme-NegativeText"),
+        "battery-charging": ("battery-charging-light", sage, "ColorScheme-PositiveText"),
+        "battery-100-charging": ("battery-charging-light", sage, "ColorScheme-PositiveText"),
+    }
+    for icon_name, (ph_name, col, cls) in status_map.items():
+        write_text(status_dir / f"{icon_name}.svg", _make_status_svg(t, ph_name, col, cls))
+
+    # Plasma Desktop Theme icon sheets (takes priority in system tray!)
+    pt_icons = DIST / "plasma" / "desktoptheme" / t["meta"]["id"] / "icons"
+    write_svgz(
+        pt_icons / "audio.svgz",
+        _make_plasma_icon_sheet(t, [
+            ("audio-volume-high", "speaker-high-light", 22, iv),
+            ("audio-volume-medium", "speaker-high-light", 22, iv),
+            ("audio-volume-low", "speaker-low-light", 22, iv),
+            ("audio-volume-muted", "speaker-slash-light", 22, terra),
+            ("audio-volume-high-warning", "speaker-high-light", 22, ochre),
+            ("audio-volume-high-danger", "speaker-high-light", 22, terra),
+            ("16-16-audio-volume-high", "speaker-high-light", 16, iv),
+            ("16-16-audio-volume-medium", "speaker-high-light", 16, iv),
+            ("16-16-audio-volume-low", "speaker-low-light", 16, iv),
+            ("16-16-audio-volume-muted", "speaker-slash-light", 16, terra),
+            ("16-16-audio-volume-high-warning", "speaker-high-light", 16, ochre),
+            ("16-16-audio-volume-high-danger", "speaker-high-light", 16, terra),
+        ]),
+    )
+    write_svgz(
+        pt_icons / "klipper.svgz",
+        _make_plasma_icon_sheet(t, [
+            ("klipper", "clipboard-text-light", 22, iv),
+            ("22-22-klipper", "clipboard-text-light", 22, iv),
+        ]),
+    )
+    write_svgz(
+        pt_icons / "notification.svgz",
+        _make_plasma_icon_sheet(t, [
+            ("notification-empty", "bell-light", 22, iv),
+            ("notification-inactive", "bell-light", 22, stone),
+            ("notification-active", "bell-ringing-light", 22, brass),
+            ("notification-disabled", "bell-slash-light", 22, muted),
+            ("notification-progress-active", "bell-ringing-light", 22, brass),
+            ("notification-progress-inactive", "bell-light", 22, stone),
+        ]),
+    )
+    write_svgz(
+        pt_icons / "kdeconnect.svgz",
+        _make_plasma_icon_sheet(t, [
+            ("kdeconnect", "device-mobile-light", 22, iv),
+            ("22-22-kdeconnect", "device-mobile-light", 22, iv),
+            ("16-16-kdeconnect", "device-mobile-light", 16, iv),
+        ]),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -2702,12 +2886,17 @@ def verify_all(t: dict) -> None:
 
     icon_svgs = sorted((DIST / "icons" / t["meta"]["iconTheme"] / "scalable" / "places").glob("*.svg"))
     mime_svgs = sorted((DIST / "icons" / t["meta"]["iconTheme"] / "scalable" / "mimetypes").glob("*.svg"))
+    status_svgs = sorted((DIST / "icons" / t["meta"]["iconTheme"] / "scalable" / "status").glob("*.svg"))
     if len(icon_svgs) < 35:
         errors.append(f"Expected >= 35 place icon SVGs, got {len(icon_svgs)}")
     if len(mime_svgs) < 20:
         errors.append(f"Expected >= 20 mimetype icon SVGs, got {len(mime_svgs)}")
-    for isvg in icon_svgs + mime_svgs:
+    if len(status_svgs) < 40:
+        errors.append(f"Expected >= 40 status icon SVGs, got {len(status_svgs)}")
+    for isvg in icon_svgs + mime_svgs + status_svgs:
         check_xml_and_ids(isvg)
+    for rel in ("icons/audio.svgz", "icons/klipper.svgz", "icons/notification.svgz", "icons/kdeconnect.svgz"):
+        check_xml_and_ids(dt / rel)
 
     # Validate companion app JSON files
     for jp in (

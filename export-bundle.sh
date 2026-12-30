@@ -19,6 +19,8 @@ tar -czf "$OUT_PATH" \
   uninstall.sh \
   tokens.json \
   build.py \
+  vendor \
+  LICENSE \
   README.md
 
 echo "[bundle] Created $OUT_PATH ($(du -h "$OUT_PATH" | cut -f1))"

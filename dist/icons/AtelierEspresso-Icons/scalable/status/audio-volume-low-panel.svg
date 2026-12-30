@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+  <defs><style id="current-color-scheme" type="text/css">
+      .ColorScheme-Text { color:#EFE8DC; }
+      .ColorScheme-Background { color:#12100E; }
+      .ColorScheme-Highlight { color:#C8A46B; }
+      .ColorScheme-ButtonText { color:#EFE8DC; }
+      .ColorScheme-ButtonBackground { color:#191613; }
+      .ColorScheme-ButtonHover { color:#D8B780; }
+      .ColorScheme-ButtonFocus { color:#C8A46B; }
+      .ColorScheme-PositiveText { color:#8FA68B; }
+      .ColorScheme-NeutralText { color:#D49B54; }
+      .ColorScheme-NegativeText { color:#C9735B; }
+      .ColorScheme-ViewBackground { color:#12100E; }
+      .ColorScheme-ViewText { color:#EFE8DC; }
+      .ColorScheme-HeaderText { color:#EFE8DC; }
+      .ColorScheme-HeaderBackground { color:#12100E; }
+    </style></defs>
+  <rect width="22" height="22" fill="none" stroke="none"/>
+  <g transform="translate(2,2) scale(0.070312)" class="ColorScheme-Text" fill="#EFE8DC">
+    <path d="M154.64,26.61a6,6,0,0,0-6.32.65L77.94,82H32A14,14,0,0,0,18,96v64a14,14,0,0,0,14,14H77.94l70.38,54.74A6,6,0,0,0,158,224V32A6,6,0,0,0,154.64,26.61ZM30,160V96a2,2,0,0,1,2-2H74v68H32A2,2,0,0,1,30,160Zm116,51.73L86,165.07V90.93l60-46.66ZM206,128a37.94,37.94,0,0,1-9.5,25.14,6,6,0,1,1-9-7.94,26,26,0,0,0,0-34.37,6,6,0,0,1,9-7.93A38,38,0,0,1,206,128Z"/>
+  </g>
+</svg>

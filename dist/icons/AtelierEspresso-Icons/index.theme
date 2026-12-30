@@ -1,8 +1,8 @@
 [Icon Theme]
 Name=Atelier Espresso Icons
-Comment=Minimal dark espresso folders and file icons with Antique Brass accents
+Comment=Minimal dark espresso folders, file icons, and Phosphor Light status glyphs
 Inherits=Papirus-Dark,breeze-dark,hicolor
-Directories=scalable/places,scalable/mimetypes
+Directories=scalable/places,scalable/mimetypes,scalable/status
 
 [scalable/places]
 Size=64
@@ -17,3 +17,10 @@ MinSize=16
 MaxSize=256
 Type=Scalable
 Context=MimeTypes
+
+[scalable/status]
+Size=22
+MinSize=16
+MaxSize=64
+Type=Scalable
+Context=Status

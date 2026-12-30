@@ -11,7 +11,7 @@ An editorial dark desktop suite for **KDE Plasma 6** — warm charcoal-espresso 
 - **Unmistakable Active Windows** — `1.5px` Antique Brass active border on all four edges (`BorderSize=Normal`), elevated warm-espresso titlebar (`#1D1915` active vs. `#0E0C0A` inactive), layered shadows, and subtle KWin `Dim Inactive` (`14%`).
 - **Smoked Espresso Glass Chrome** — KWin-blurred floating panels, menus, and tooltips paired with crisp, solid matte `#12100E` application content areas.
 - **Sculpted Editorial Dots** — Calm brass-rimmed stone dots at rest that glow muted terracotta (close), antique brass (maximize), and sage (minimize) on hover.
-- **Custom Icon Overlay** — 60+ scalable dark-espresso & antique-brass `places/` folders and `mimetypes/` file cards inheriting `Papirus-Dark` → `breeze-dark` → `hicolor`.
+- **Custom Icon Overlay** — 120+ scalable dark-espresso & antique-brass `places/` folders, `mimetypes/` file cards, and crisp **Phosphor Light** (`MIT`) system tray & status icons (muted volume in Smoked Terracotta `#C9735B` at full opacity so it never vanishes) inheriting `Papirus-Dark` → `breeze-dark` → `hicolor`.
 - **Whole Dev Stack Included** — Matching **Konsole**, **GTK 3/4**, **VS Code** (offline local extension), **Zed**, **Powerlevel10k**, and **Starship** themes.
 - **Non-Destructive & Reversible** — Auto-backups before every change, preserves your panel widgets, KZones layouts, and titlebar button order (`ButtonsOnLeft` / `ButtonsOnRight`).
 
@@ -75,6 +75,7 @@ python3 build.py --verify
 ./export-bundle.sh
 ```
 
-## License
+## License & Credits
 
-[MIT](LICENSE)
+- Theme suite: [MIT](LICENSE)
+- Status & tray glyphs: [Phosphor Icons](https://phosphoricons.com/) (`light` weight, [MIT](vendor/phosphor-light/LICENSE))
