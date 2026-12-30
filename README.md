@@ -64,6 +64,7 @@ The installer backs up any existing configs and prints the exact one-line `sudo 
 Hyprland suite highlights:
 
 - **Complete window management** — `Alt+F4` or `SUPER+Q` closes; `SUPER+SHIFT+arrows/HJKL` swaps tiles; `SUPER+CTRL+arrows` or `SUPER+ALT+HJKL` resizes; `Alt+Tab` / `SUPER+Tab` cycles windows; hold `SUPER` or `Alt` and drag LMB/RMB to move or resize with the mouse.
+- **Aurora Glass finish (0.53-safe, no plugins)** — deep 10/4 blur, 20px rounded corners, translucent windows and shell surfaces (waybar, swaync, rofi, wlogout, kitty) with inset rim highlights and deeper shadows for a liquid-glass feel without needing Hyprland 0.56+ plugins.
 - **Floating defaults** — utility windows (System Settings, KRunner, KWallet, KCalc, KClock, KDE Connect, KeePassXC, Telegram, pavucontrol, blueman, calculator, password/polkit prompts) and dialogs (Open/Save/Print/Properties/Confirm…) open floating and centered; everything else tiles. Add a `windowrule` with `match:class` + `float = on` for any extra app you want floating by default.
 - **Built-in shortcut sheet** — `SUPER+/` opens a searchable rofi cheat sheet generated from `dist/hyprland/hypr/shortcuts.txt`.
 - **Printable A5 cheat sheet** — [`docs/cheatsheet/atelier-espresso-shortcuts-a5.pdf`](docs/cheatsheet/atelier-espresso-shortcuts-a5.pdf) and a light **black & white print edition** [`docs/cheatsheet/atelier-espresso-shortcuts-a5-bw.pdf`](docs/cheatsheet/atelier-espresso-shortcuts-a5-bw.pdf) ([HTML sources](docs/cheatsheet/), rebuild both with `docs/cheatsheet/make-pdf.sh`).

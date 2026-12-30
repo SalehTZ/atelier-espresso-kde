@@ -111,32 +111,32 @@ general {{
 }}
 
 decoration {{
-    rounding = 12
-    rounding_power = 2
-    active_opacity = 1.0
-    inactive_opacity = 0.96
+    rounding = 20
+    rounding_power = 2.4
+    active_opacity = 0.96
+    inactive_opacity = 0.90
     dim_inactive = true
-    dim_strength = 0.14
+    dim_strength = 0.10
 
     shadow {{
         enabled = true
-        range = 24
+        range = 32
         render_power = 3
-        color = rgba(040302aa)
-        color_inactive = rgba(04030255)
-        offset = 0 4
+        color = rgba(030201bb)
+        color_inactive = rgba(03020166)
+        offset = 0 6
     }}
 
     blur {{
         enabled = true
-        size = 6
-        passes = 3
+        size = 10
+        passes = 4
         new_optimizations = true
         ignore_opacity = true
-        noise = 0.018
-        contrast = 1.04
-        brightness = 0.92
-        vibrancy = 0.18
+        noise = 0.012
+        contrast = 1.08
+        brightness = 0.94
+        vibrancy = 0.32
     }}
 }}
 
@@ -206,7 +206,7 @@ windowrule {{
 windowrule {{
     name = kitty-opacity
     match:class = ^(kitty)$
-    opacity = 0.94 0.88
+    opacity = 0.92 0.86
 }}
 
 # --- Layer Rules (Hyprland 0.53+ match:namespace syntax) ---
@@ -214,14 +214,14 @@ layerrule {{
     name = blur-waybar
     match:namespace = ^(waybar)$
     blur = on
-    ignore_alpha = 0.35
+    ignore_alpha = 0.25
 }}
 
 layerrule {{
     name = blur-swaync-panel
     match:namespace = ^(swaync-control-center)$
     blur = on
-    ignore_alpha = 0.40
+    ignore_alpha = 0.25
     animation = slide right
 }}
 
@@ -229,14 +229,14 @@ layerrule {{
     name = blur-swaync-notif
     match:namespace = ^(swaync-notification-window)$
     blur = on
-    ignore_alpha = 0.40
+    ignore_alpha = 0.25
 }}
 
 layerrule {{
     name = blur-rofi
     match:namespace = ^(rofi)$
     blur = on
-    ignore_alpha = 0.35
+    ignore_alpha = 0.25
     dim_around = on
 }}
 
@@ -920,10 +920,11 @@ window#waybar {{
 .modules-left,
 .modules-center,
 .modules-right {{
-  background: rgba({_rgb(bg["glassPanel"])}, 0.84);
-  border: 1px solid rgba({_rgb(ac["brass"])}, 0.28);
-  border-radius: 16px;
-  padding: 2px 10px;
+  background: rgba({_rgb(bg["glassPanel"])}, 0.62);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.42);
+  border-radius: 20px;
+  padding: 2px 12px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.28), 0 10px 28px rgba(0, 0, 0, 0.38);
 }}
 
 #workspaces {{
@@ -941,7 +942,7 @@ window#waybar {{
 
 #workspaces button:hover {{
   color: {fg["primary"]};
-  background: rgba({_rgb(bg["surfaceHover"])}, 0.9);
+  background: rgba({_rgb(bg["surfaceHover"])}, 0.72);
 }}
 
 #workspaces button.active {{
@@ -949,6 +950,7 @@ window#waybar {{
   background: {ac["brass"]};
   font-weight: 700;
   padding: 2px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }}
 
 #workspaces button.urgent {{
@@ -1018,10 +1020,11 @@ window#waybar {{
 }}
 
 tooltip {{
-  background: rgba({_rgb(bg["glassMenu"])}, 0.94);
-  border: 1px solid rgba({_rgb(ac["brass"])}, 0.30);
-  border-radius: 12px;
+  background: rgba({_rgb(bg["glassMenu"])}, 0.78);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.42);
+  border-radius: 14px;
   color: {fg["primary"]};
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.12), 0 10px 28px rgba(0, 0, 0, 0.40);
 }}
 
 tooltip label {{
@@ -1083,18 +1086,20 @@ tooltip label {{
 }}
 
 .control-center {{
-  background: rgba({_rgb(bg["glassPanel"])}, 0.88);
-  border: 1px solid rgba({_rgb(ac["brass"])}, 0.28);
-  border-radius: 16px;
+  background: rgba({_rgb(bg["glassPanel"])}, 0.66);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.44);
+  border-radius: 20px;
   color: {fg["primary"]};
-  padding: 12px;
+  padding: 14px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), 0 14px 40px rgba(0, 0, 0, 0.45);
 }}
 
 .notification-row .notification-background .notification {{
-  background: rgba({_rgb(bg["surface"])}, 0.92);
-  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.12);
-  border-radius: 14px;
+  background: rgba({_rgb(bg["surface"])}, 0.76);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.16);
+  border-radius: 16px;
   color: {fg["primary"]};
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.10), 0 6px 18px rgba(0, 0, 0, 0.30);
 }}
 
 .widget-title {{
@@ -1105,11 +1110,12 @@ tooltip label {{
 }}
 
 .widget-title > button {{
-  background: {bg["surface"]};
+  background: rgba({_rgb(bg["surface"])}, 0.68);
   color: {ac["brass"]};
-  border: 1px solid rgba({_rgb(ac["brass"])}, 0.30);
+  border: 1px solid rgba({_rgb(ac["brass"])}, 0.42);
   border-radius: 999px;
   padding: 4px 12px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.10);
 }}
 
 .widget-dnd > switch {{
@@ -1122,10 +1128,11 @@ tooltip label {{
 }}
 
 .widget-mpris {{
-  background: rgba({_rgb(bg["surface"])}, 0.85);
-  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.10);
-  border-radius: 14px;
+  background: rgba({_rgb(bg["surface"])}, 0.64);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.16);
+  border-radius: 16px;
   padding: 10px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.10);
 }}
 
 .widget-volume trough,
@@ -1142,13 +1149,14 @@ tooltip label {{
 }}
 
 .widget-buttons-grid > flowbox > flowboxchild > button {{
-  background: {bg["surface"]};
+  background: rgba({_rgb(bg["surface"])}, 0.70);
   color: {fg["primary"]};
-  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.10);
-  border-radius: 12px;
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.16);
+  border-radius: 14px;
   padding: 10px 0;
   margin: 4px;
   font-size: 18px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.10);
 }}
 
 .widget-buttons-grid > flowbox > flowboxchild > button:hover {{
@@ -1169,22 +1177,24 @@ tooltip label {{
 
 window {{
   width: 560px;
-  background-color: rgba({ _rgb(bg["glassPanel"]) }, 0.90);
+  background-color: rgba({ _rgb(bg["glassPanel"]) }, 0.68);
   border: 1px solid;
-  border-color: rgba({ _rgb(ac["brass"]) }, 0.36);
-  border-radius: 18px;
-  padding: 18px;
+  border-color: rgba({ _rgb(ac["brass"]) }, 0.46);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), 0 18px 50px rgba(0, 0, 0, 0.55);
 }}
 
 inputbar {{
-  background-color: {bg["surface"]};
+  background-color: rgba({ _rgb(bg["surface"]) }, 0.66);
   border: 1px solid;
-  border-color: rgba({ _rgb(bd["glassOuterHex"]) }, 0.10);
-  border-radius: 12px;
+  border-color: rgba({ _rgb(bd["glassOuterHex"]) }, 0.16);
+  border-radius: 14px;
   padding: 10px 14px;
   margin: 0 0 12px 0;
   spacing: 10px;
   children: [prompt, entry];
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.10);
 }}
 
 prompt {{
@@ -1211,10 +1221,11 @@ element {{
 }}
 
 element selected {{
-  background-color: rgba({ _rgb(ac["brass"]) }, 0.18);
+  background-color: rgba({ _rgb(ac["brass"]) }, 0.24);
   text-color: {fg["primary"]};
   border: 1px solid;
-  border-color: rgba({ _rgb(ac["brass"]) }, 0.36);
+  border-color: rgba({ _rgb(ac["brass"]) }, 0.50);
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.12);
 }}
 
 element-icon {{
@@ -1270,21 +1281,22 @@ element-icon {{
 }}
 
 window {{
-  background-color: rgba({_rgb(bg["void"])}, 0.80);
+  background-color: rgba({_rgb(bg["void"])}, 0.62);
 }}
 
 button {{
   color: {fg["primary"]};
-  background-color: rgba({_rgb(bg["surface"])}, 0.88);
-  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.14);
-  border-radius: 18px;
+  background-color: rgba({_rgb(bg["surface"])}, 0.62);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.22);
+  border-radius: 22px;
   margin: 12px;
   padding: 24px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), 0 14px 36px rgba(0, 0, 0, 0.42);
 }}
 
 button:hover,
 button:focus {{
-  background-color: rgba({_rgb(ac["brass"])}, 0.22);
+  background-color: rgba({_rgb(ac["brass"])}, 0.30);
   border: 1px solid {ac["brass"]};
   color: {ac["brassHover"]};
 }}
@@ -1299,7 +1311,7 @@ bold_font        auto
 italic_font      auto
 bold_italic_font auto
 
-background_opacity 0.88
+background_opacity 0.82
 background_blur    1
 window_padding_width 14
 confirm_os_window_close 0
