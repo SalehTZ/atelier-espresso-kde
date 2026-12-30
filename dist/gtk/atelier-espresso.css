@@ -1,0 +1,34 @@
+/* Atelier Espresso — subtle GTK3/4 layer on top of KDE colors.css */
+scrollbar, scrollbar trough {
+  background-color: transparent;
+  border: none;
+}
+
+scrollbar slider {
+  background-color: alpha(#B8AEA0, 0.24);
+  border-radius: 999px;
+  min-width: 6px;
+  min-height: 6px;
+  margin: 2px;
+  border: none;
+}
+
+scrollbar slider:hover {
+  background-color: alpha(#C8A46B, 0.65);
+}
+
+popover, popover.background, menu, .context-menu {
+  border-radius: 12px;
+  border: 1px solid alpha(#F4ECE0, 0.10);
+  background-color: alpha(#161310, 0.94);
+}
+
+entry:focus, textview:focus, button:focus-visible {
+  outline: 1px solid alpha(#C8A46B, 0.72);
+  outline-offset: -1px;
+}
+
+selection {
+  background-color: #C8A46B;
+  color: #12100E;
+}

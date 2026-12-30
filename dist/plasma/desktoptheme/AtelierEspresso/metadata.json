@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Atelier Espresso"
+            }
+        ],
+        "Category": "",
+        "Description": "Editorial Dark Espresso theme suite for KDE Plasma 6 with Antique Brass and Muted Sage accents, Smoked Espresso Glass chrome, and Sculpted Editorial Dots.",
+        "EnabledByDefault": true,
+        "Id": "AtelierEspresso",
+        "License": "MIT",
+        "Name": "Atelier Espresso",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API": "5.0"
+}

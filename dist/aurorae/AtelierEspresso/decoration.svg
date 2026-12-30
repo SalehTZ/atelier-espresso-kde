@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="292" height="208" viewBox="0 0 292 208">
+  <defs><style id="current-color-scheme" type="text/css">
+      .ColorScheme-Text { color:#EFE8DC; }
+      .ColorScheme-Background { color:#12100E; }
+      .ColorScheme-Highlight { color:#C8A46B; }
+      .ColorScheme-ButtonText { color:#EFE8DC; }
+      .ColorScheme-ButtonBackground { color:#191613; }
+      .ColorScheme-ButtonHover { color:#D8B780; }
+      .ColorScheme-ButtonFocus { color:#C8A46B; }
+      .ColorScheme-PositiveText { color:#8FA68B; }
+      .ColorScheme-NeutralText { color:#D49B54; }
+      .ColorScheme-NegativeText { color:#C9735B; }
+      .ColorScheme-ViewBackground { color:#12100E; }
+      .ColorScheme-ViewText { color:#EFE8DC; }
+      .ColorScheme-HeaderText { color:#EFE8DC; }
+      .ColorScheme-HeaderBackground { color:#12100E; }
+    </style></defs>
+
+  <g id="decoration-center" transform="translate(26,22)">
+    <rect width="80" height="36" fill="#12100E"/>
+  </g>
+  <g id="decoration-top" transform="translate(26,0)">
+    <rect y="2" width="80" height="8" fill="#050403" fill-opacity="0.140"/>
+    <rect y="7" width="80" height="3" fill="#050403" fill-opacity="0.200"/>
+    <rect y="10" width="80" height="12" fill="#12100E"/>
+    <rect y="10" width="80" height="1" fill="#F4ECE0" fill-opacity="0.11"/>
+    <rect y="11" width="80" height="1" fill="#FFF4E2" fill-opacity="0.13"/>
+  </g>
+  <g id="decoration-bottom" transform="translate(26,58)">
+    <rect y="0" width="80" height="12" fill="#12100E"/>
+    <rect y="11" width="80" height="1" fill="#F4ECE0" fill-opacity="0.079"/>
+    <rect y="12" width="80" height="3" fill="#050403" fill-opacity="0.340"/>
+    <rect y="15" width="80" height="6" fill="#050403" fill-opacity="0.180"/>
+    <rect y="21" width="80" height="7" fill="#050403" fill-opacity="0.080"/>
+  </g>
+  <g id="decoration-left" transform="translate(0,22)">
+    <rect x="5" width="9" height="36" fill="#050403" fill-opacity="0.070"/>
+    <rect x="10" width="4" height="36" fill="#050403" fill-opacity="0.180"/>
+    <rect x="14" width="12" height="36" fill="#12100E"/>
+    <rect x="14" width="1" height="36" fill="#F4ECE0" fill-opacity="0.079"/>
+  </g>
+  <g id="decoration-right" transform="translate(106,22)">
+    <rect x="12" width="9" height="36" fill="#050403" fill-opacity="0.070"/>
+    <rect x="12" width="4" height="36" fill="#050403" fill-opacity="0.180"/>
+    <rect width="12" height="36" fill="#12100E"/>
+    <rect x="11" width="1" height="36" fill="#F4ECE0" fill-opacity="0.079"/>
+  </g>
+  <g id="decoration-topleft" transform="translate(0,0)">
+    <path d="M 14,22 A 12,12 0 0 1 26,10 L 26,22 Z" fill="#12100E"/>
+    <path d="M 14.5,22 A 11.5,11.5 0 0 1 26,10.5" fill="none" stroke="#F4ECE0" stroke-opacity="0.11" stroke-width="1"/>
+    <path d="M 15.5,22 A 10.5,10.5 0 0 1 26,11.5" fill="none" stroke="#FFF4E2" stroke-opacity="0.13" stroke-width="1"/>
+  </g>
+  <g id="decoration-topright" transform="translate(106,0)">
+    <path d="M 0,10 A 12,12 0 0 1 12,22 L 0,22 Z" fill="#12100E"/>
+    <path d="M 0,10.5 A 11.5,11.5 0 0 1 11.5,22" fill="none" stroke="#F4ECE0" stroke-opacity="0.11" stroke-width="1"/>
+    <path d="M 0,11.5 A 10.5,10.5 0 0 1 10.5,22" fill="none" stroke="#FFF4E2" stroke-opacity="0.13" stroke-width="1"/>
+  </g>
+  <g id="decoration-bottomleft" transform="translate(0,58)">
+    <path d="M 26,12 A 12,12 0 0 1 14,0 L 26,0 Z" fill="#12100E"/>
+    <path d="M 26,11.5 A 11.5,11.5 0 0 1 14.5,0" fill="none" stroke="#F4ECE0" stroke-opacity="0.079" stroke-width="1"/>
+  </g>
+  <g id="decoration-bottomright" transform="translate(106,58)">
+    <path d="M 12,0 A 12,12 0 0 1 0,12 L 0,0 Z" fill="#12100E"/>
+    <path d="M 11.5,0 A 11.5,11.5 0 0 1 0,11.5" fill="none" stroke="#F4ECE0" stroke-opacity="0.079" stroke-width="1"/>
+  </g>
+
+  <g id="decoration-inactive-center" transform="translate(26,130)">
+    <rect width="80" height="36" fill="#0E0C0A"/>
+  </g>
+  <g id="decoration-inactive-top" transform="translate(26,108)">
+    <rect y="2" width="80" height="8" fill="#050403" fill-opacity="0.077"/>
+    <rect y="7" width="80" height="3" fill="#050403" fill-opacity="0.110"/>
+    <rect y="10" width="80" height="12" fill="#0E0C0A"/>
+    <rect y="10" width="80" height="1" fill="#F4ECE0" fill-opacity="0.06"/>
+    <rect y="11" width="80" height="1" fill="#FFF4E2" fill-opacity="0.05"/>
+  </g>
+  <g id="decoration-inactive-bottom" transform="translate(26,166)">
+    <rect y="0" width="80" height="12" fill="#0E0C0A"/>
+    <rect y="11" width="80" height="1" fill="#F4ECE0" fill-opacity="0.043"/>
+    <rect y="12" width="80" height="3" fill="#050403" fill-opacity="0.187"/>
+    <rect y="15" width="80" height="6" fill="#050403" fill-opacity="0.099"/>
+    <rect y="21" width="80" height="7" fill="#050403" fill-opacity="0.044"/>
+  </g>
+  <g id="decoration-inactive-left" transform="translate(0,130)">
+    <rect x="5" width="9" height="36" fill="#050403" fill-opacity="0.039"/>
+    <rect x="10" width="4" height="36" fill="#050403" fill-opacity="0.099"/>
+    <rect x="14" width="12" height="36" fill="#0E0C0A"/>
+    <rect x="14" width="1" height="36" fill="#F4ECE0" fill-opacity="0.043"/>
+  </g>
+  <g id="decoration-inactive-right" transform="translate(106,130)">
+    <rect x="12" width="9" height="36" fill="#050403" fill-opacity="0.039"/>
+    <rect x="12" width="4" height="36" fill="#050403" fill-opacity="0.099"/>
+    <rect width="12" height="36" fill="#0E0C0A"/>
+    <rect x="11" width="1" height="36" fill="#F4ECE0" fill-opacity="0.043"/>
+  </g>
+  <g id="decoration-inactive-topleft" transform="translate(0,108)">
+    <path d="M 14,22 A 12,12 0 0 1 26,10 L 26,22 Z" fill="#0E0C0A"/>
+    <path d="M 14.5,22 A 11.5,11.5 0 0 1 26,10.5" fill="none" stroke="#F4ECE0" stroke-opacity="0.06" stroke-width="1"/>
+    <path d="M 15.5,22 A 10.5,10.5 0 0 1 26,11.5" fill="none" stroke="#FFF4E2" stroke-opacity="0.05" stroke-width="1"/>
+  </g>
+  <g id="decoration-inactive-topright" transform="translate(106,108)">
+    <path d="M 0,10 A 12,12 0 0 1 12,22 L 0,22 Z" fill="#0E0C0A"/>
+    <path d="M 0,10.5 A 11.5,11.5 0 0 1 11.5,22" fill="none" stroke="#F4ECE0" stroke-opacity="0.06" stroke-width="1"/>
+    <path d="M 0,11.5 A 10.5,10.5 0 0 1 10.5,22" fill="none" stroke="#FFF4E2" stroke-opacity="0.05" stroke-width="1"/>
+  </g>
+  <g id="decoration-inactive-bottomleft" transform="translate(0,166)">
+    <path d="M 26,12 A 12,12 0 0 1 14,0 L 26,0 Z" fill="#0E0C0A"/>
+    <path d="M 26,11.5 A 11.5,11.5 0 0 1 14.5,0" fill="none" stroke="#F4ECE0" stroke-opacity="0.043" stroke-width="1"/>
+  </g>
+  <g id="decoration-inactive-bottomright" transform="translate(106,166)">
+    <path d="M 12,0 A 12,12 0 0 1 0,12 L 0,0 Z" fill="#0E0C0A"/>
+    <path d="M 11.5,0 A 11.5,11.5 0 0 1 0,11.5" fill="none" stroke="#F4ECE0" stroke-opacity="0.043" stroke-width="1"/>
+  </g>
+
+  <rect id="mask-center" x="178" y="22" width="80" height="36" fill="#000000"/>
+  <rect id="mask-top" x="178" y="10" width="80" height="12" fill="#000000"/>
+  <rect id="mask-bottom" x="178" y="58" width="80" height="12" fill="#000000"/>
+  <rect id="mask-left" x="166" y="22" width="12" height="36" fill="#000000"/>
+  <rect id="mask-right" x="258" y="22" width="12" height="36" fill="#000000"/>
+  <path id="mask-topleft" d="M 166,22 A 12,12 0 0 1 178,10 L 178,22 Z" fill="#000000"/>
+  <path id="mask-topright" d="M 258,10 A 12,12 0 0 1 270,22 L 258,22 Z" fill="#000000"/>
+  <path id="mask-bottomleft" d="M 178,70 A 12,12 0 0 1 166,58 L 178,58 Z" fill="#000000"/>
+  <path id="mask-bottomright" d="M 270,58 A 12,12 0 0 1 258,70 L 258,58 Z" fill="#000000"/>
+</svg>

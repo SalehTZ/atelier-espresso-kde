@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#28231E"/>
+      <stop offset="1" stop-color="#191613"/>
+    </linearGradient>
+    <linearGradient id="tl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6E5A3B"/>
+      <stop offset="0.5" stop-color="#D8B780"/>
+      <stop offset="1" stop-color="#6E5A3B"/>
+    </linearGradient>
+  </defs>
+  <path d="M 16,20 L 48,20 L 45,53 A 3,3 0 0 1 42,56 L 22,56 A 3,3 0 0 1 19,53 Z" fill="url(#tb)" stroke="#3D352D" stroke-width="1.2"/>
+  <rect x="13" y="16" width="38" height="4.5" rx="2.2" fill="url(#tl)"/>
+  <path d="M 25,16 L 27,12.5 A 2,2 0 0 1 28.7,11.5 L 35.3,11.5 A 2,2 0 0 1 37,12.5 L 39,16" fill="none" stroke="#C8A46B" stroke-width="1.8" stroke-linecap="round"/>
+  <g stroke="#C8A46B" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round">
+    <line x1="25" y1="29" x2="26.3" y2="48"/>
+    <line x1="32" y1="29" x2="32" y2="48"/>
+    <line x1="39" y1="29" x2="37.7" y2="48"/>
+  </g>
+</svg>

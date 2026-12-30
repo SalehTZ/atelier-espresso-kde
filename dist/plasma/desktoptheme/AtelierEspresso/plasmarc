@@ -1,0 +1,13 @@
+[Wallpaper]
+defaultWallpaperTheme=AtelierEspresso
+defaultFileSuffix=.png
+defaultWidth=3840
+defaultHeight=2160
+
+[ContrastEffect]
+enabled=true
+contrast=1.05
+saturation=1.25
+
+[AdaptiveTransparency]
+enabled=true

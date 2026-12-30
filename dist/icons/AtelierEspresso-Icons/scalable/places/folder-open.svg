@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D8B780"/>
+      <stop offset="1" stop-color="#6E5A3B"/>
+    </linearGradient>
+    <linearGradient id="fr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#28221D"/>
+      <stop offset="1" stop-color="#181411"/>
+    </linearGradient>
+  </defs>
+  <!-- Subtle contact shadow -->
+  <ellipse cx="32" cy="56" rx="22" ry="2.2" fill="#000000" fill-opacity="0.32"/>
+  <!-- Antique Brass back plate + tab -->
+  <path d="M 7,15 A 4,4 0 0 1 11,11 L 24.5,11 A 3,3 0 0 1 26.8,12.1 L 29.8,15.8 L 53,15.8 A 4,4 0 0 1 57,19.8 L 57,49 A 4,4 0 0 1 53,53 L 11,53 A 4,4 0 0 1 7,49 Z" fill="url(#bk)"/>
+  <path d="M 11,12 L 24.2,12 L 27.6,16.2 L 53,16.2" fill="none" stroke="#FFF4E2" stroke-opacity="0.38" stroke-width="0.9"/>
+  <!-- Recessed dark groove -->
+  <rect x="7.5" y="23.8" width="49" height="4" rx="1.5" fill="#0D0B09" fill-opacity="0.55"/>
+  <!-- Machined Espresso front plate -->
+  <path d="M 5,28 A 3,3 0 0 1 8,26 L 56,26 A 3,3 0 0 1 59,28 L 56,51 A 4,4 0 0 1 52,55 L 12,55 A 4,4 0 0 1 8,51 Z" fill="url(#fr)" stroke="#3B332B" stroke-width="1.05"/>
+  <path d="M 9,27.1 L 55,27.1" stroke="#FFF4E2" stroke-opacity="0.22" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M 11,53.5 L 53,53.5" stroke="#C8A46B" stroke-opacity="0.16" stroke-width="0.9"/>
+  
+</svg>

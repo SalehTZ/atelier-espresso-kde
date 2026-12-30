@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Atelier Espresso"
+            }
+        ],
+        "Category": "Global Themes (Plasma 6)",
+        "ServiceTypes": [
+            "Plasma/LookAndFeel"
+        ],
+        "EnabledByDefault": true,
+        "Name": "Atelier Espresso",
+        "Description": "Editorial Dark Espresso theme suite for KDE Plasma 6 with Antique Brass and Muted Sage accents, Smoked Espresso Glass chrome, and Sculpted Editorial Dots.",
+        "Id": "AtelierEspresso",
+        "Version": "1.0.0",
+        "License": "MIT",
+        "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Dark;Editorial;Espresso;",
+        "X-Plasma-APIVersion": "2"
+    }
+}

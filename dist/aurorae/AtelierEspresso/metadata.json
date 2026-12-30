@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "aurorae",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Atelier Espresso"
+            }
+        ],
+        "Category": "Plasma 6 Window Decorations",
+        "ServiceTypes": [
+            "aurorae"
+        ],
+        "EnabledByDefault": true,
+        "Name": "Atelier Espresso",
+        "Description": "Atelier Espresso window decorations with Sculpted Editorial Dots",
+        "Id": "AtelierEspresso",
+        "License": "MIT",
+        "Version": "1.0.0",
+        "X-KDE-PluginInfo-blur": false
+    }
+}

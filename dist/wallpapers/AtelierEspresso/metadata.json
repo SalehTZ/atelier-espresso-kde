@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Atelier Espresso"
+            }
+        ],
+        "Id": "AtelierEspresso",
+        "License": "MIT",
+        "Name": "Atelier Espresso",
+        "Version": "1.0.0",
+        "Description": "Architectural Smoked Glass and Antique Brass Light wallpaper"
+    }
+}
