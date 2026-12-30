@@ -13,6 +13,8 @@ Theme=AtelierEspresso-Icons
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__AtelierEspresso
+BorderSize=Normal
+BorderSizeAuto=false
 
 [plasmarc][Theme]
 name=AtelierEspresso

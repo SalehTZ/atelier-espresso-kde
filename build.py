@@ -1968,6 +1968,8 @@ Theme={t['meta']['iconTheme']}
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__{tid}
+BorderSize=Normal
+BorderSizeAuto=false
 
 [plasmarc][Theme]
 name={tid}

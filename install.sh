@@ -244,6 +244,8 @@ apply_live() {
   # Aurorae v2 window decoration (preserves ButtonsOnLeft / ButtonsOnRight / kzones / kinetic effects!)
   kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "org.kde.kwin.aurorae.v2"
   kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__${THEME_ID}"
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize Normal
+  kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
 
   # Smoked Espresso Glass blur tuning
   kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
