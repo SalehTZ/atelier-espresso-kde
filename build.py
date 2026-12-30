@@ -1925,6 +1925,117 @@ error_symbol = "[❯](bold {sm['terracotta']})"
 """
     write_text(apps / "zsh" / "atelier-espresso-starship.toml", starship_toml)
 
+    # --- Plasma Panel Colorizer preset (Hyprland-style floating glass islands) ---
+    def pc_color(hx: str, alpha: float, enabled: bool = True) -> dict:
+        return {
+            "enabled": enabled,
+            "sourceType": 0,
+            "custom": hx,
+            "alpha": alpha,
+            "systemColor": "backgroundColor",
+            "systemColorSet": "Window",
+            "lightnessValue": 0.5,
+            "saturationValue": 0.5,
+            "lightnessEnabled": False,
+            "saturationEnabled": False,
+            "followColor": 0,
+            "list": [ac["brass"], sm["sage"], sm["ochre"], sm["terracotta"], sm["link"]],
+            "animation": {"enabled": False, "interval": 3000, "smoothing": 800},
+        }
+
+    pc_bg = pc_color(bg["glassPanel"], 0.86, True)
+    pc_bg["gradient"] = {"stops": [{"color": bg["glassPanel"], "position": 0}, {"color": bg["void"], "position": 1}], "orientation": 0}
+    pc_bg["image"] = {"source": "", "fillMode": 2}
+
+    pc_preset = {
+        "globalSettings": {
+            "panel": {
+                "normal": {
+                    "enabled": False,
+                    "blurBehind": False,
+                    "backgroundColor": pc_color(bg["glassPanel"], 0.0, False),
+                    "foregroundColor": pc_color(fg["primary"], 1.0, False),
+                    "radius": {"enabled": False, "corner": {"topLeft": 14, "topRight": 14, "bottomRight": 14, "bottomLeft": 14}},
+                    "margin": {"enabled": False, "side": {"top": 0, "bottom": 0, "left": 0, "right": 0}},
+                    "padding": {"enabled": True, "side": {"top": 0, "bottom": 0, "left": 8, "right": 8}},
+                    "border": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(ac["brass"], 0.25, False)},
+                    "borderSecondary": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(ac["brass"], 0.25, False)},
+                    "shadow": {
+                        "background": {"enabled": False, "color": pc_color("#040302", 0.45, False), "size": 6, "xOffset": 0, "yOffset": 2},
+                        "foreground": {"enabled": False, "color": pc_color("#040302", 0.45, False), "size": 4, "xOffset": 0, "yOffset": 0},
+                    },
+                }
+            },
+            "widgets": {
+                "normal": {
+                    "enabled": True,
+                    "blurBehind": True,
+                    "backgroundColor": pc_bg,
+                    "foregroundColor": pc_color(fg["primary"], 1.0, False),
+                    "radius": {"enabled": True, "corner": {"topLeft": 14, "topRight": 14, "bottomRight": 14, "bottomLeft": 14}},
+                    "margin": {"enabled": True, "side": {"top": 3, "bottom": 3, "left": 2, "right": 2}},
+                    "spacing": 4,
+                    "border": {
+                        "enabled": True,
+                        "customSides": False,
+                        "width": 1,
+                        "color": pc_color(ac["brass"], 0.28, True),
+                        "custom": {
+                            "widths": {"left": 0, "bottom": 2, "right": 0, "top": 0},
+                            "margin": {"enabled": False, "side": {"right": 0, "left": 0, "top": 0, "bottom": 0}},
+                            "radius": {"enabled": False, "corner": {"topLeft": 14, "topRight": 14, "bottomRight": 14, "bottomLeft": 14}},
+                        },
+                    },
+                    "borderSecondary": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(bd["glassOuterHex"], 0.12, False)},
+                    "shadow": {
+                        "background": {"enabled": True, "color": pc_color("#040302", 0.48, True), "size": 7, "xOffset": 0, "yOffset": 2},
+                        "foreground": {"enabled": False, "color": pc_color("#040302", 0.40, False), "size": 4, "xOffset": 0, "yOffset": 0},
+                    },
+                }
+            },
+            "trayWidgets": {
+                "normal": {
+                    "enabled": False,
+                    "blurBehind": False,
+                    "backgroundColor": pc_color(bg["surface"], 0.0, False),
+                    "foregroundColor": pc_color(fg["primary"], 1.0, False),
+                    "radius": {"enabled": False, "corner": {"topLeft": 8, "topRight": 8, "bottomRight": 8, "bottomLeft": 8}},
+                    "margin": {"enabled": False, "side": {"top": 0, "bottom": 0, "left": 0, "right": 0}},
+                    "border": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(ac["brass"], 0.25, False)},
+                    "borderSecondary": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(ac["brass"], 0.25, False)},
+                    "shadow": {
+                        "background": {"enabled": False, "color": pc_color("#040302", 0.4, False), "size": 4, "xOffset": 0, "yOffset": 0},
+                        "foreground": {"enabled": False, "color": pc_color("#040302", 0.4, False), "size": 4, "xOffset": 0, "yOffset": 0},
+                    },
+                }
+            },
+            "stockPanelSettings": {
+                "position": {"enabled": False, "value": "top"},
+                "alignment": {"enabled": False, "value": "center"},
+                "lengthMode": {"enabled": False, "value": "fill"},
+                "visibility": {"enabled": False, "value": "none"},
+                "opacity": {"enabled": False, "value": "adaptive"},
+                "floating": {"enabled": True, "value": True},
+                "thickness": {"enabled": True, "value": 36},
+                "visible": {"enabled": False, "value": True},
+                "screen": {"enabled": False, "value": 0},
+            },
+            "configurationOverrides": {"overrides": {}, "associations": []},
+            "nativePanel": {
+                "background": {"enabled": True, "opacity": 0, "shadow": False},
+                "floatingDialogs": True,
+                "floatingDialogsAllowOverride": True,
+                "fillAreaOnDeFloat": True,
+                "hideWhenNoWidgetsAreVisible": False,
+                "screenEdgeMargin": 0,
+            },
+        }
+    }
+    write_text(
+        apps / "panel-colorizer" / "atelier-espresso-islands" / "settings.json",
+        json.dumps(pc_preset, indent=2) + "\n",
+    )
+
 
 # ---------------------------------------------------------------------------
 # 7. Bespoke 4K Procedural Wallpaper (Architectural Smoked Glass & Brass Light)
@@ -2600,6 +2711,7 @@ def verify_all(t: dict) -> None:
         DIST / "apps" / "vscode" / "atelier-espresso-theme" / "package.json",
         DIST / "apps" / "vscode" / "atelier-espresso-theme" / "themes" / "atelier-espresso-color-theme.json",
         DIST / "apps" / "zed" / "atelier-espresso.json",
+        DIST / "apps" / "panel-colorizer" / "atelier-espresso-islands" / "settings.json",
     ):
         try:
             json.loads(jp.read_text(encoding="utf-8"))

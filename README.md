@@ -49,6 +49,7 @@ All app themes are prebuilt in `dist/apps/`:
 - **Zed**: `dist/apps/zed/atelier-espresso.json` (installed to `~/.config/zed/themes/`).
 - **Powerlevel10k**: `dist/apps/zsh/atelier-espresso-p10k.zsh` (source after `~/.p10k.zsh`, or auto-installed to `$ZDOTDIR/65-atelier-espresso-p10k.zsh`).
 - **Starship**: copy `dist/apps/zsh/atelier-espresso-starship.toml` to `~/.config/starship.toml`.
+- **Panel Colorizer (Hyprland-style floating islands)**: install [`luisbocanegra.panel.colorizer`](https://github.com/luisbocanegra/plasma-panel-colorizer) and copy `dist/apps/panel-colorizer/atelier-espresso-islands/` into `~/.config/panel-colorizer/presets/`, then enable **Widget islands** (`org.kde.plasma.panelspacer` separator).
 
 ## Rollback
 
