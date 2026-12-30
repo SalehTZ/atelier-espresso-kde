@@ -28,8 +28,20 @@ for d in "${DIRS[@]}"; do
   mkdir -p "$HOME/.config/$d"
   cp -a "$HYPR_DIST/$d/." "$HOME/.config/$d/"
 done
+# Expand ~ to explicit $HOME in hyprpaper.conf (hyprpaper 0.8 requires literal path)
+sed -i "s|~/.local/share/|$HOME/.local/share/|g" "$HOME/.config/hypr/hyprpaper.conf"
 chmod +x "$HOME/.config/waybar/tz-clock.py"
 mkdir -p "$HOME/Pictures/Screenshots"
+
+# Guard Ubuntu 26.04 global systemd user units so they NEVER start inside KDE Plasma
+for unit in waybar swaync hypridle hyprpaper hyprpolkitagent; do
+  dropin="$HOME/.config/systemd/user/${unit}.service.d"
+  mkdir -p "$dropin"
+  printf "[Unit]\nConditionEnvironment=XDG_CURRENT_DESKTOP=Hyprland\n" > "$dropin/hyprland-only.conf"
+done
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl --user daemon-reload >/dev/null 2>&1 || true
+fi
 
 # Ensure fonts & wallpaper exist in ~/.local/share/ (for fresh Home machine installs)
 if [[ -d "$SCRIPT_DIR/dist/fonts" ]]; then
@@ -44,7 +56,7 @@ fi
 
 # 3. Check required apt packages (never invokes sudo silently)
 PKGS=(
-  hyprland xdg-desktop-portal-hyprland hyprpolkitagent qt6-wayland
+  hyprland hyprland-qtutils xdg-desktop-portal-hyprland hyprpolkitagent qt6-wayland
   waybar sway-notification-center rofi wlogout
   hyprpaper hyprlock hypridle
   grim slurp wl-clipboard cliphist playerctl brightnessctl pavucontrol network-manager-gnome
@@ -52,6 +64,9 @@ PKGS=(
 )
 MISSING=()
 for pkg in "${PKGS[@]}"; do
+  if command -v "$pkg" >/dev/null 2>&1; then
+    continue
+  fi
   if ! dpkg -s "$pkg" >/dev/null 2>&1; then
     MISSING+=("$pkg")
   fi

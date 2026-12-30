@@ -55,13 +55,14 @@ $lock = hyprlock
 # --- Autostart ---
 exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
 exec-once = systemctl --user start hyprpolkitagent || /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
-exec-once = waybar
-exec-once = hyprpaper
-exec-once = hypridle
-exec-once = swaync
+exec-once = pgrep -x waybar >/dev/null || waybar
+exec-once = pgrep -x hyprpaper >/dev/null || hyprpaper
+exec-once = pgrep -x hypridle >/dev/null || hypridle
+exec-once = pgrep -x swaync >/dev/null || swaync
 exec-once = nm-applet --indicator
 exec-once = wl-paste --type text --watch cliphist store
 exec-once = wl-paste --type image --watch cliphist store
+exec-once = notify-send "Atelier Espresso Hyprland" "SUPER+Return Terminal · SUPER+Space Apps · SUPER+N Control Center"
 
 # --- Environment ---
 env = XCURSOR_SIZE,24
@@ -321,14 +322,18 @@ bindl = , XF86AudioPrev, exec, playerctl previous
 """
     _write(hroot / "hypr" / "hyprland.conf", hypr_conf)
 
-    # 2. hypr/hyprpaper.conf
+    # 2. hypr/hyprpaper.conf (hyprpaper 0.8+ block syntax)
     _write(
         hroot / "hypr" / "hyprpaper.conf",
-        """preload = ~/.local/share/wallpapers/AtelierEspresso/contents/images/3840x2160.png
-wallpaper = ,~/.local/share/wallpapers/AtelierEspresso/contents/images/3840x2160.png
-splash = false
+        """splash = false
 ipc = on
-""",
+
+wallpaper {
+    monitor =
+    path = __WP_PATH__
+    fit_mode = cover
+}
+""".replace("__WP_PATH__", "~/.local/share/wallpapers/AtelierEspresso/contents/images/3840x2160.png"),
     )
 
     # 3. hypr/hyprlock.conf
