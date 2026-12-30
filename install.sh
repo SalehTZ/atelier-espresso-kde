@@ -277,11 +277,19 @@ apply_live() {
     fi
   fi
 
-  # Refresh caches & reconfigure KWin
+  # Refresh caches & force KWin Aurorae cache reload so updated *rc paddings take effect
+  rm -f "$HOME/.cache/plasma_theme_${THEME_ID}.kcache"
   if command -v kbuildsycoca6 >/dev/null 2>&1; then
     kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
   fi
   if command -v qdbus6 >/dev/null 2>&1; then
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "org.kde.breeze"
+    qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    sleep 0.3
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "org.kde.kwin.aurorae.v2"
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__${THEME_ID}"
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize Normal
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
     qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
     qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect diminactive >/dev/null 2>&1 || true
   fi

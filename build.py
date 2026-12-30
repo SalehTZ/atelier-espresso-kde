@@ -1051,7 +1051,7 @@ def make_aurorae_decoration_svg(t: dict) -> str:
 
         groups = f"""
   <g id="{prefix}-topleft" transform="translate(0,{oy})">
-    <rect x="0" y="0" width="{LW}" height="{TH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{LW}" height="{TH}" fill="none" stroke="none"/>
     <path d="M 0,0 L {LW},0 L {LW},{pt} L {pl + r_top},{pt} A {r_top},{r_top} 0 0 0 {pl},{pt + r_top} L {pl},{TH} L 0,{TH} Z" fill="url(#{g}-ctl)"/>
     <path d="M {pl},{TH} L {pl},{pt + r_top} A {r_top},{r_top} 0 0 1 {pl + r_top},{pt} L {LW},{pt} L {LW},{TH} Z" fill="{title_fill}"/>
     <rect x="{pl}" y="{TH - 1}" width="{LW - pl}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{sep_op:.3f}"/>
@@ -1059,7 +1059,7 @@ def make_aurorae_decoration_svg(t: dict) -> str:
     {hl_el_tl}
   </g>
   <g id="{prefix}-top" transform="translate({LW},{oy})">
-    <rect x="0" y="0" width="{cw}" height="{TH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{cw}" height="{TH}" fill="none" stroke="none"/>
     <rect x="0" y="0" width="{cw}" height="{pt}" fill="url(#{g}-st)"/>
     <rect x="0" y="{pt}" width="{cw}" height="{title_h}" fill="{title_fill}"/>
     <rect x="0" y="{TH - 1}" width="{cw}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{sep_op:.3f}"/>
@@ -1067,7 +1067,7 @@ def make_aurorae_decoration_svg(t: dict) -> str:
     {hl_el_top}
   </g>
   <g id="{prefix}-topright" transform="translate({LW + cw},{oy})">
-    <rect x="0" y="0" width="{RW}" height="{TH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{RW}" height="{TH}" fill="none" stroke="none"/>
     <path d="M 0,0 L {RW},0 L {RW},{TH} L {inner_r},{TH} L {inner_r},{pt + r_top} A {r_top},{r_top} 0 0 0 {inner_r - r_top},{pt} L 0,{pt} Z" fill="url(#{g}-ctr)"/>
     <path d="M 0,{pt} L {inner_r - r_top},{pt} A {r_top},{r_top} 0 0 1 {inner_r},{pt + r_top} L {inner_r},{TH} L 0,{TH} Z" fill="{title_fill}"/>
     <rect x="0" y="{TH - 1}" width="{inner_r}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{sep_op:.3f}"/>
@@ -1075,7 +1075,7 @@ def make_aurorae_decoration_svg(t: dict) -> str:
     {hl_el_tr}
   </g>
   <g id="{prefix}-left" transform="translate(0,{oy + TH})">
-    <rect x="0" y="0" width="{LW}" height="{ch}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{LW}" height="{ch}" fill="none" stroke="none"/>
     <rect x="0" y="0" width="{pl}" height="{ch}" fill="url(#{g}-sl)"/>
     <rect x="{pl}" y="0" width="{inner_l}" height="{ch}" fill="{body_fill}"/>
     <rect x="{pl}" y="0" width="{border_w:.2f}" height="{ch}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
@@ -1084,25 +1084,25 @@ def make_aurorae_decoration_svg(t: dict) -> str:
     <rect x="0" y="0" width="{cw}" height="{ch}" fill="{body_fill}"/>
   </g>
   <g id="{prefix}-right" transform="translate({LW + cw},{oy + TH})">
-    <rect x="0" y="0" width="{RW}" height="{ch}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{RW}" height="{ch}" fill="none" stroke="none"/>
     <rect x="{inner_r}" y="0" width="{pr}" height="{ch}" fill="url(#{g}-sr)"/>
     <rect x="0" y="0" width="{inner_r}" height="{ch}" fill="{body_fill}"/>
     <rect x="{inner_r - border_w:.2f}" y="0" width="{border_w:.2f}" height="{ch}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
   </g>
   <g id="{prefix}-bottomleft" transform="translate(0,{oy + TH + ch})">
-    <rect x="0" y="0" width="{LW}" height="{BH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{LW}" height="{BH}" fill="none" stroke="none"/>
     <path d="M 0,0 L {pl},0 L {pl},{inner_b - r_bot} A {r_bot},{r_bot} 0 0 0 {pl + r_bot},{inner_b} L {LW},{inner_b} L {LW},{BH} L 0,{BH} Z" fill="url(#{g}-cbl)"/>
     <path d="M {pl},0 L {LW},0 L {LW},{inner_b} L {pl + r_bot},{inner_b} A {r_bot},{r_bot} 0 0 1 {pl},{inner_b - r_bot} Z" fill="{body_fill}"/>
     <path d="M {pl + b_ins:.2f},0 L {pl + b_ins:.2f},{inner_b - r_bot} A {bl_border_r:.2f},{bl_border_r:.2f} 0 0 0 {pl + r_bot},{inner_b - b_ins:.2f} L {LW},{inner_b - b_ins:.2f}" fill="none" stroke="{border_col}" stroke-opacity="{border_op:.3f}" stroke-width="{border_w:.2f}"/>
   </g>
   <g id="{prefix}-bottom" transform="translate({LW},{oy + TH + ch})">
-    <rect x="0" y="0" width="{cw}" height="{BH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{cw}" height="{BH}" fill="none" stroke="none"/>
     <rect x="0" y="{inner_b}" width="{cw}" height="{pb}" fill="url(#{g}-sb)"/>
     <rect x="0" y="0" width="{cw}" height="{inner_b}" fill="{body_fill}"/>
     <rect x="0" y="{inner_b - border_w:.2f}" width="{cw}" height="{border_w:.2f}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
   </g>
   <g id="{prefix}-bottomright" transform="translate({LW + cw},{oy + TH + ch})">
-    <rect x="0" y="0" width="{RW}" height="{BH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{RW}" height="{BH}" fill="none" stroke="none"/>
     <path d="M 0,{inner_b} L {inner_r - r_bot},{inner_b} A {r_bot},{r_bot} 0 0 0 {inner_r},{inner_b - r_bot} L {inner_r},0 L {RW},0 L {RW},{BH} L 0,{BH} Z" fill="url(#{g}-cbr)"/>
     <path d="M 0,0 L {inner_r},0 L {inner_r},{inner_b - r_bot} A {r_bot},{r_bot} 0 0 1 {inner_r - r_bot},{inner_b} L 0,{inner_b} Z" fill="{body_fill}"/>
     <path d="M {inner_r - b_ins:.2f},0 L {inner_r - b_ins:.2f},{inner_b - r_bot} A {bl_border_r:.2f},{bl_border_r:.2f} 0 0 1 {inner_r - r_bot},{inner_b - b_ins:.2f} L 0,{inner_b - b_ins:.2f}" fill="none" stroke="{border_col}" stroke-opacity="{border_op:.3f}" stroke-width="{border_w:.2f}"/>
@@ -1128,18 +1128,46 @@ def make_aurorae_decoration_svg(t: dict) -> str:
 
     frame_w = LW + cw + RW
     mx = frame_w + 24
+    # Each mask-* tile MUST match decoration-* exact tile dimensions (LWxTH, cwxTH, RWxTH, ...)
+    # with a full-tile fill="none" spacer rect and the solid #000000 rounded window shape inside at (pl, pt).
     mask_g = f"""
-  <path id="mask-topleft" d="M {mx},{title_h} L {mx},{r_top} A {r_top},{r_top} 0 0 1 {mx + r_top},0 L {mx + inner_l},0 L {mx + inner_l},{title_h} Z" fill="#000000"/>
-  <rect id="mask-top" x="{mx + inner_l}" y="0" width="{cw}" height="{title_h}" fill="#000000"/>
-  <path id="mask-topright" d="M {mx + inner_l + cw},0 L {mx + inner_l + cw + inner_r - r_top},0 A {r_top},{r_top} 0 0 1 {mx + inner_l + cw + inner_r},{r_top} L {mx + inner_l + cw + inner_r},{title_h} L {mx + inner_l + cw},{title_h} Z" fill="#000000"/>
-  <rect id="mask-left" x="{mx}" y="{title_h}" width="{inner_l}" height="{ch}" fill="#000000"/>
-  <rect id="mask-center" x="{mx + inner_l}" y="{title_h}" width="{cw}" height="{ch}" fill="#000000"/>
-  <rect id="mask-right" x="{mx + inner_l + cw}" y="{title_h}" width="{inner_r}" height="{ch}" fill="#000000"/>
-  <path id="mask-bottomleft" d="M {mx},{title_h + ch} L {mx + inner_l},{title_h + ch} L {mx + inner_l},{title_h + ch + inner_b} L {mx + r_bot},{title_h + ch + inner_b} A {r_bot},{r_bot} 0 0 1 {mx},{title_h + ch + inner_b - r_bot} Z" fill="#000000"/>
-  <rect id="mask-bottom" x="{mx + inner_l}" y="{title_h + ch}" width="{cw}" height="{inner_b}" fill="#000000"/>
-  <path id="mask-bottomright" d="M {mx + inner_l + cw},{title_h + ch} L {mx + inner_l + cw + inner_r},{title_h + ch} L {mx + inner_l + cw + inner_r},{title_h + ch + inner_b - r_bot} A {r_bot},{r_bot} 0 0 1 {mx + inner_l + cw + inner_r - r_bot},{title_h + ch + inner_b} L {mx + inner_l + cw},{title_h + ch + inner_b} Z" fill="#000000"/>"""
+  <g id="mask-topleft" transform="translate({mx},0)">
+    <rect x="0" y="0" width="{LW}" height="{TH}" fill="none" stroke="none"/>
+    <path d="M {pl},{TH} L {pl},{pt + r_top} A {r_top},{r_top} 0 0 1 {pl + r_top},{pt} L {LW},{pt} L {LW},{TH} Z" fill="#000000"/>
+  </g>
+  <g id="mask-top" transform="translate({mx + LW},0)">
+    <rect x="0" y="0" width="{cw}" height="{TH}" fill="none" stroke="none"/>
+    <rect x="0" y="{pt}" width="{cw}" height="{title_h}" fill="#000000"/>
+  </g>
+  <g id="mask-topright" transform="translate({mx + LW + cw},0)">
+    <rect x="0" y="0" width="{RW}" height="{TH}" fill="none" stroke="none"/>
+    <path d="M 0,{pt} L {inner_r - r_top},{pt} A {r_top},{r_top} 0 0 1 {inner_r},{pt + r_top} L {inner_r},{TH} L 0,{TH} Z" fill="#000000"/>
+  </g>
+  <g id="mask-left" transform="translate({mx},{TH})">
+    <rect x="0" y="0" width="{LW}" height="{ch}" fill="none" stroke="none"/>
+    <rect x="{pl}" y="0" width="{inner_l}" height="{ch}" fill="#000000"/>
+  </g>
+  <g id="mask-center" transform="translate({mx + LW},{TH})">
+    <rect x="0" y="0" width="{cw}" height="{ch}" fill="#000000"/>
+  </g>
+  <g id="mask-right" transform="translate({mx + LW + cw},{TH})">
+    <rect x="0" y="0" width="{RW}" height="{ch}" fill="none" stroke="none"/>
+    <rect x="0" y="0" width="{inner_r}" height="{ch}" fill="#000000"/>
+  </g>
+  <g id="mask-bottomleft" transform="translate({mx},{TH + ch})">
+    <rect x="0" y="0" width="{LW}" height="{BH}" fill="none" stroke="none"/>
+    <path d="M {pl},0 L {LW},0 L {LW},{inner_b} L {pl + r_bot},{inner_b} A {r_bot},{r_bot} 0 0 1 {pl},{inner_b - r_bot} Z" fill="#000000"/>
+  </g>
+  <g id="mask-bottom" transform="translate({mx + LW},{TH + ch})">
+    <rect x="0" y="0" width="{cw}" height="{BH}" fill="none" stroke="none"/>
+    <rect x="0" y="0" width="{cw}" height="{inner_b}" fill="#000000"/>
+  </g>
+  <g id="mask-bottomright" transform="translate({mx + LW + cw},{TH + ch})">
+    <rect x="0" y="0" width="{RW}" height="{BH}" fill="none" stroke="none"/>
+    <path d="M 0,0 L {inner_r},0 L {inner_r},{inner_b - r_bot} A {r_bot},{r_bot} 0 0 1 {inner_r - r_bot},{inner_b} L 0,{inner_b} Z" fill="#000000"/>
+  </g>"""
 
-    total_w = mx + inner_l + cw + inner_r + 12
+    total_w = mx + frame_w + 12
     total_h = oy_inact + frame_h + 12
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
