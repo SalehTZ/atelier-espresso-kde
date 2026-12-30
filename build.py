@@ -133,8 +133,8 @@ ForegroundPositive={rgb_str(sm["sage"])}
 ForegroundVisited={rgb_str(sm["visited"])}
 
 [Colors:Header]
-BackgroundAlternate={rgb_str(bg["canvasAlt"])}
-BackgroundNormal={rgb_str(bg["canvas"])}
+BackgroundAlternate={rgb_str(bg["surface"])}
+BackgroundNormal={rgb_str(bg["titleActive"])}
 DecorationFocus={rgb_str(ac["brass"])}
 DecorationHover={rgb_str(deco_hover)}
 ForegroundActive={rgb_str(ac["brass"])}
@@ -147,16 +147,16 @@ ForegroundPositive={rgb_str(sm["sage"])}
 ForegroundVisited={rgb_str(sm["visited"])}
 
 [Colors:Header][Inactive]
-BackgroundAlternate={rgb_str(bg["inactive"])}
-BackgroundNormal={rgb_str(bg["inactive"])}
+BackgroundAlternate={rgb_str(bg["titleInactive"])}
+BackgroundNormal={rgb_str(bg["titleInactive"])}
 DecorationFocus={rgb_str(ac["brassMuted"])}
 DecorationHover={rgb_str(ac["brassMuted"])}
-ForegroundActive={rgb_str(fg["secondary"])}
+ForegroundActive={rgb_str(fg["inactive"])}
 ForegroundInactive={rgb_str(fg["muted"])}
 ForegroundLink={rgb_str(sm["link"])}
 ForegroundNegative={rgb_str(sm["terracotta"])}
 ForegroundNeutral={rgb_str(sm["ochre"])}
-ForegroundNormal={rgb_str(fg["inactive"])}
+ForegroundNormal={rgb_str(fg["titleInactive"])}
 ForegroundPositive={rgb_str(sm["sage"])}
 ForegroundVisited={rgb_str(sm["visited"])}
 
@@ -225,14 +225,14 @@ shadeSortColumn=true
 contrast=4
 
 [WM]
-activeBackground={rgb_str(bg["canvas"])}
-activeBlend={rgb_str(bd["outer"])}
+activeBackground={rgb_str(bg["titleActive"])}
+activeBlend={rgb_str(ac["brass"])}
 activeForeground={rgb_str(fg["primary"])}
-inactiveBackground={rgb_str(bg["inactive"])}
+inactiveBackground={rgb_str(bg["titleInactive"])}
 inactiveBlend={rgb_str(bd["subtle"])}
-inactiveForeground={rgb_str(fg["inactive"])}
-frame={rgb_str(bd["outer"])}
-inactiveFrame={rgb_str(bd["subtle"])}
+inactiveForeground={rgb_str(fg["titleInactive"])}
+frame={rgb_str(ac["brass"])}
+inactiveFrame={rgb_str(bd["outer"])}
 """
 
 
@@ -906,9 +906,9 @@ def make_aurorae_rc(t: dict) -> str:
 ActiveFocusedTabColor=200,164,107
 ActiveTextColor={rgb_str(fg['primary'])}
 ActiveUnfocusedTabColor=148,139,128
-InactiveFocusedTabColor=148,139,128
-InactiveTextColor={rgb_str(fg['inactive'])}
-InactiveUnfocusedTabColor=122,113,102
+InactiveFocusedTabColor=110,102,92
+InactiveTextColor={rgb_str(fg['titleInactive'])}
+InactiveUnfocusedTabColor=92,85,77
 TitleAlignment=Center
 TitleVerticalAlignment=Center
 UseTextShadow=false
@@ -918,9 +918,9 @@ Shadow=true
 Animation=1
 
 [Layout]
-BorderLeft=0
-BorderRight=0
-BorderBottom=4
+BorderLeft=2
+BorderRight=2
+BorderBottom=2
 TitleEdgeTop=6
 TitleEdgeBottom=6
 TitleEdgeLeft=14
@@ -935,10 +935,10 @@ ButtonMarginTop=4
 ButtonMarginLeft=0
 ButtonMarginRight=0
 ExplicitButtonSpacer=0
-PaddingTop=10
-PaddingBottom=22
-PaddingLeft=14
-PaddingRight=14
+PaddingTop=16
+PaddingBottom=24
+PaddingLeft=20
+PaddingRight=20
 TitleEdgeTopMaximized=4
 TitleEdgeBottomMaximized=4
 TitleEdgeLeftMaximized=12
@@ -947,167 +947,211 @@ TitleEdgeRightMaximized=12
 
 
 def make_aurorae_decoration_svg(t: dict) -> str:
-    """Pure vector 9-slice Aurorae v2 decoration with 12px rounded top corners & double-bezel hairline."""
+    """Exact 1:1 Aurorae v2 9-slice decoration with full-tile bounding rects, smooth shadows,
+    tonal titlebar split, and continuous 1.5px Antique Brass active window border."""
     bg = t["colors"]["bg"]
     bd = t["colors"]["border"]
-    r = t["geometry"]["windowRadius"]  # 12
-    pt, pb, pl, pr = 10, 22, 14, 14
-    cw, ch = 80, 36
+    ac = t["colors"]["accent"]
 
-    # Active box starts at x=pl, y=pt inside local frame (total frame W=pl+cw+pr, H=pt+ch+pb)
-    fw = pl + cw + pr
-    fh = pt + ch + pb
+    # Must match AtelierEspressorc [Layout]
+    pl, pr, pt, pb = 20, 20, 16, 24
+    title_h = 36  # TitleEdgeTop(6) + TitleHeight(24) + TitleEdgeBottom(6)
+    inner_l, inner_r, inner_b = 16, 16, 10
+    r_top, r_bot = 10, 8
+    cw, ch = 80, 40
 
-    def frame_block(prefix: str, oy: int, fill: str, border_op: float, hl_op: float, sh_op: float) -> str:
-        # Outer shadow ring (soft translucent layered vector shadow around frame box)
-        # Keep edge slices exact so KWin stretches seamlessly!
-        return f"""
-  <!-- {prefix} -->
-  <g id="{prefix}-center" transform="translate({pl},{oy + pt})">
-    <rect width="{cw}" height="{ch}" fill="{fill}"/>
-  </g>
-  <g id="{prefix}-top" transform="translate({pl},{oy})">
-    <rect y="0" width="{cw}" height="{pt}" fill="#050403" fill-opacity="{sh_op * 0.14:.3f}"/>
-    <rect y="{pt - 4}" width="{cw}" height="4" fill="#050403" fill-opacity="{sh_op * 0.22:.3f}"/>
-    <rect y="{pt}" width="{cw}" height="{r}" fill="{fill}"/>
-    <rect y="{pt}" width="{cw}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{border_op}"/>
-    <rect y="{pt + 1}" width="{cw}" height="1" fill="{bd['innerHighlightHex']}" fill-opacity="{hl_op}"/>
-  </g>
-  <g id="{prefix}-bottom" transform="translate({pl},{oy + pt + ch})">
-    <rect y="0" width="{cw}" height="{r}" fill="{fill}"/>
-    <rect y="{r - 1}" width="{cw}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{border_op * 0.7:.3f}"/>
-    <rect y="{r}" width="{cw}" height="4" fill="#050403" fill-opacity="{sh_op * 0.34:.3f}"/>
-    <rect y="{r}" width="{cw}" height="10" fill="#050403" fill-opacity="{sh_op * 0.16:.3f}"/>
-    <rect y="{r}" width="{cw}" height="{pb - r}" fill="#050403" fill-opacity="{sh_op * 0.05:.3f}"/>
-  </g>
-  <g id="{prefix}-left" transform="translate(0,{oy + pt})">
-    <rect x="{pl - 8}" width="8" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.08:.3f}"/>
-    <rect x="{pl - 3}" width="3" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.20:.3f}"/>
-    <rect x="{pl}" width="{r}" height="{ch}" fill="{fill}"/>
-    <rect x="{pl}" width="1" height="{ch}" fill="{bd['glassOuterHex']}" fill-opacity="{border_op * 0.75:.3f}"/>
-  </g>
-  <g id="{prefix}-right" transform="translate({pl + cw},{oy + pt})">
-    <rect x="{r}" width="8" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.08:.3f}"/>
-    <rect x="{r}" width="3" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.20:.3f}"/>
-    <rect width="{r}" height="{ch}" fill="{fill}"/>
-    <rect x="{r - 1}" width="1" height="{ch}" fill="{bd['glassOuterHex']}" fill-opacity="{border_op * 0.75:.3f}"/>
-  </g>
+    LW = pl + inner_l
+    RW = inner_r + pr
+    TH = pt + title_h
+    BH = inner_b + pb
+
+    def frame_block(
+        prefix: str,
+        oy: int,
+        title_fill: str,
+        body_fill: str,
+        border_col: str,
+        border_w: float,
+        border_op: float,
+        hl_op: float,
+        sep_op: float,
+        sh_top: float,
+        sh_side: float,
+        sh_bot: float,
+    ) -> str:
+        # Smooth uniform drop shadow across top, sides, and bottom (zero seam steps)
+        b_ins = border_w / 2.0
+        sh_w_top = pt
+        sh_w_side = pl
+        sh_w_bot = pb
+        rt_sh = max(pt, pl) + r_top
+        rb_sh = max(pb, pl) + r_bot
+
+        # Use clean per-prefix gradient IDs
+        g = f"{prefix}"
+        defs = f"""
+    <linearGradient id="{g}-st" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#040302" stop-opacity="{sh_top:.3f}"/>
+      <stop offset="35%" stop-color="#040302" stop-opacity="{sh_top * 0.46:.3f}"/>
+      <stop offset="72%" stop-color="#040302" stop-opacity="{sh_top * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="{g}-sl" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#040302" stop-opacity="{sh_side:.3f}"/>
+      <stop offset="35%" stop-color="#040302" stop-opacity="{sh_side * 0.46:.3f}"/>
+      <stop offset="72%" stop-color="#040302" stop-opacity="{sh_side * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="{g}-sr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#040302" stop-opacity="{sh_side:.3f}"/>
+      <stop offset="35%" stop-color="#040302" stop-opacity="{sh_side * 0.46:.3f}"/>
+      <stop offset="72%" stop-color="#040302" stop-opacity="{sh_side * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="{g}-sb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040302" stop-opacity="{sh_bot:.3f}"/>
+      <stop offset="35%" stop-color="#040302" stop-opacity="{sh_bot * 0.46:.3f}"/>
+      <stop offset="72%" stop-color="#040302" stop-opacity="{sh_bot * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="{g}-ctl" cx="{pl + r_top}" cy="{pt + r_top}" r="{rt_sh}" gradientUnits="userSpaceOnUse">
+      <stop offset="{r_top / rt_sh:.3f}" stop-color="#040302" stop-opacity="{sh_side:.3f}"/>
+      <stop offset="{(r_top + sh_w_side * 0.35) / rt_sh:.3f}" stop-color="#040302" stop-opacity="{sh_side * 0.46:.3f}"/>
+      <stop offset="{(r_top + sh_w_side * 0.72) / rt_sh:.3f}" stop-color="#040302" stop-opacity="{sh_side * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="{g}-ctr" cx="{inner_r - r_top}" cy="{pt + r_top}" r="{rt_sh}" gradientUnits="userSpaceOnUse">
+      <stop offset="{r_top / rt_sh:.3f}" stop-color="#040302" stop-opacity="{sh_side:.3f}"/>
+      <stop offset="{(r_top + sh_w_side * 0.35) / rt_sh:.3f}" stop-color="#040302" stop-opacity="{sh_side * 0.46:.3f}"/>
+      <stop offset="{(r_top + sh_w_side * 0.72) / rt_sh:.3f}" stop-color="#040302" stop-opacity="{sh_side * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="{g}-cbl" cx="{pl + r_bot}" cy="{inner_b - r_bot}" r="{rb_sh}" gradientUnits="userSpaceOnUse">
+      <stop offset="{r_bot / rb_sh:.3f}" stop-color="#040302" stop-opacity="{sh_bot:.3f}"/>
+      <stop offset="{(r_bot + sh_w_bot * 0.35) / rb_sh:.3f}" stop-color="#040302" stop-opacity="{sh_bot * 0.46:.3f}"/>
+      <stop offset="{(r_bot + sh_w_bot * 0.72) / rb_sh:.3f}" stop-color="#040302" stop-opacity="{sh_bot * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="{g}-cbr" cx="{inner_r - r_bot}" cy="{inner_b - r_bot}" r="{rb_sh}" gradientUnits="userSpaceOnUse">
+      <stop offset="{r_bot / rb_sh:.3f}" stop-color="#040302" stop-opacity="{sh_bot:.3f}"/>
+      <stop offset="{(r_bot + sh_w_bot * 0.35) / rb_sh:.3f}" stop-color="#040302" stop-opacity="{sh_bot * 0.46:.3f}"/>
+      <stop offset="{(r_bot + sh_w_bot * 0.72) / rb_sh:.3f}" stop-color="#040302" stop-opacity="{sh_bot * 0.13:.3f}"/>
+      <stop offset="100%" stop-color="#040302" stop-opacity="0"/>
+    </radialGradient>"""
+
+        # Note: every single tile starts with an explicit full-tile spacer rect (opacity 0.001)
+        # so QSvgRenderer::boundsOnElement returns EXACT tile geometry with zero corner notch shifts!
+        # Subtle brass outer rim on top-left corner matches left (x=pl+b_ins) and top (y=pt+b_ins)
+        tl_border_r = r_top - b_ins
+        bl_border_r = r_bot - b_ins
+        hl_el_top = f'<rect x="0" y="{pt + border_w:.2f}" width="{cw}" height="1" fill="{bd["innerHighlightHex"]}" fill-opacity="{hl_op:.3f}"/>' if hl_op > 0 else ""
+        # Tapered inner sheen along the top corner curve only (no abrupt vertical stop)
+        hl_el_tl = f'<rect x="{pl + r_top}" y="{pt + border_w:.2f}" width="{LW - pl - r_top}" height="1" fill="{bd["innerHighlightHex"]}" fill-opacity="{hl_op:.3f}"/>' if hl_op > 0 else ""
+        hl_el_tr = f'<rect x="0" y="{pt + border_w:.2f}" width="{inner_r - r_top}" height="1" fill="{bd["innerHighlightHex"]}" fill-opacity="{hl_op:.3f}"/>' if hl_op > 0 else ""
+
+        groups = f"""
   <g id="{prefix}-topleft" transform="translate(0,{oy})">
-    <path d="M {pl},{pt + r} A {r},{r} 0 0 1 {pl + r},{pt} L {pl + r},{pt + r} Z" fill="{fill}"/>
-    <path d="M {pl + 0.5},{pt + r} A {r - 0.5},{r - 0.5} 0 0 1 {pl + r},{pt + 0.5}" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op}" stroke-width="1"/>
-    <path d="M {pl + 1.5},{pt + r} A {r - 1.5},{r - 1.5} 0 0 1 {pl + r},{pt + 1.5}" fill="none" stroke="{bd['innerHighlightHex']}" stroke-opacity="{hl_op}" stroke-width="1"/>
+    <rect x="0" y="0" width="{LW}" height="{TH}" fill="#000000" fill-opacity="0.001"/>
+    <path d="M 0,0 L {LW},0 L {LW},{pt} L {pl + r_top},{pt} A {r_top},{r_top} 0 0 0 {pl},{pt + r_top} L {pl},{TH} L 0,{TH} Z" fill="url(#{g}-ctl)"/>
+    <path d="M {pl},{TH} L {pl},{pt + r_top} A {r_top},{r_top} 0 0 1 {pl + r_top},{pt} L {LW},{pt} L {LW},{TH} Z" fill="{title_fill}"/>
+    <rect x="{pl}" y="{TH - 1}" width="{LW - pl}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{sep_op:.3f}"/>
+    <path d="M {pl + b_ins:.2f},{TH} L {pl + b_ins:.2f},{pt + r_top} A {tl_border_r:.2f},{tl_border_r:.2f} 0 0 1 {pl + r_top},{pt + b_ins:.2f} L {LW},{pt + b_ins:.2f}" fill="none" stroke="{border_col}" stroke-opacity="{border_op:.3f}" stroke-width="{border_w:.2f}"/>
+    {hl_el_tl}
   </g>
-  <g id="{prefix}-topright" transform="translate({pl + cw},{oy})">
-    <path d="M 0,{pt} A {r},{r} 0 0 1 {r},{pt + r} L 0,{pt + r} Z" fill="{fill}"/>
-    <path d="M 0,{pt + 0.5} A {r - 0.5},{r - 0.5} 0 0 1 {r - 0.5},{pt + r}" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op}" stroke-width="1"/>
-    <path d="M 0,{pt + 1.5} A {r - 1.5},{r - 1.5} 0 0 1 {r - 1.5},{pt + r}" fill="none" stroke="{bd['innerHighlightHex']}" stroke-opacity="{hl_op}" stroke-width="1"/>
+  <g id="{prefix}-top" transform="translate({LW},{oy})">
+    <rect x="0" y="0" width="{cw}" height="{TH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{cw}" height="{pt}" fill="url(#{g}-st)"/>
+    <rect x="0" y="{pt}" width="{cw}" height="{title_h}" fill="{title_fill}"/>
+    <rect x="0" y="{TH - 1}" width="{cw}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{sep_op:.3f}"/>
+    <rect x="0" y="{pt}" width="{cw}" height="{border_w:.2f}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
+    {hl_el_top}
   </g>
-  <g id="{prefix}-bottomleft" transform="translate(0,{oy + pt + ch})">
-    <path d="M {pl + r},{r} A {r},{r} 0 0 1 {pl},0 L {pl + r},0 Z" fill="{fill}"/>
-    <path d="M {pl + r},{r - 0.5} A {r - 0.5},{r - 0.5} 0 0 1 {pl + 0.5},0" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op * 0.7:.3f}" stroke-width="1"/>
+  <g id="{prefix}-topright" transform="translate({LW + cw},{oy})">
+    <rect x="0" y="0" width="{RW}" height="{TH}" fill="#000000" fill-opacity="0.001"/>
+    <path d="M 0,0 L {RW},0 L {RW},{TH} L {inner_r},{TH} L {inner_r},{pt + r_top} A {r_top},{r_top} 0 0 0 {inner_r - r_top},{pt} L 0,{pt} Z" fill="url(#{g}-ctr)"/>
+    <path d="M 0,{pt} L {inner_r - r_top},{pt} A {r_top},{r_top} 0 0 1 {inner_r},{pt + r_top} L {inner_r},{TH} L 0,{TH} Z" fill="{title_fill}"/>
+    <rect x="0" y="{TH - 1}" width="{inner_r}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{sep_op:.3f}"/>
+    <path d="M 0,{pt + b_ins:.2f} L {inner_r - r_top},{pt + b_ins:.2f} A {tl_border_r:.2f},{tl_border_r:.2f} 0 0 1 {inner_r - b_ins:.2f},{pt + r_top} L {inner_r - b_ins:.2f},{TH}" fill="none" stroke="{border_col}" stroke-opacity="{border_op:.3f}" stroke-width="{border_w:.2f}"/>
+    {hl_el_tr}
   </g>
-  <g id="{prefix}-bottomright" transform="translate({pl + cw},{oy + pt + ch})">
-    <path d="M {r},0 A {r},{r} 0 0 1 0,{r} L 0,0 Z" fill="{fill}"/>
-    <path d="M {r - 0.5},0 A {r - 0.5},{r - 0.5} 0 0 1 0,{r - 0.5}" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op * 0.7:.3f}" stroke-width="1"/>
+  <g id="{prefix}-left" transform="translate(0,{oy + TH})">
+    <rect x="0" y="0" width="{LW}" height="{ch}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="0" width="{pl}" height="{ch}" fill="url(#{g}-sl)"/>
+    <rect x="{pl}" y="0" width="{inner_l}" height="{ch}" fill="{body_fill}"/>
+    <rect x="{pl}" y="0" width="{border_w:.2f}" height="{ch}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
+  </g>
+  <g id="{prefix}-center" transform="translate({LW},{oy + TH})">
+    <rect x="0" y="0" width="{cw}" height="{ch}" fill="{body_fill}"/>
+  </g>
+  <g id="{prefix}-right" transform="translate({LW + cw},{oy + TH})">
+    <rect x="0" y="0" width="{RW}" height="{ch}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="{inner_r}" y="0" width="{pr}" height="{ch}" fill="url(#{g}-sr)"/>
+    <rect x="0" y="0" width="{inner_r}" height="{ch}" fill="{body_fill}"/>
+    <rect x="{inner_r - border_w:.2f}" y="0" width="{border_w:.2f}" height="{ch}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
+  </g>
+  <g id="{prefix}-bottomleft" transform="translate(0,{oy + TH + ch})">
+    <rect x="0" y="0" width="{LW}" height="{BH}" fill="#000000" fill-opacity="0.001"/>
+    <path d="M 0,0 L {pl},0 L {pl},{inner_b - r_bot} A {r_bot},{r_bot} 0 0 0 {pl + r_bot},{inner_b} L {LW},{inner_b} L {LW},{BH} L 0,{BH} Z" fill="url(#{g}-cbl)"/>
+    <path d="M {pl},0 L {LW},0 L {LW},{inner_b} L {pl + r_bot},{inner_b} A {r_bot},{r_bot} 0 0 1 {pl},{inner_b - r_bot} Z" fill="{body_fill}"/>
+    <path d="M {pl + b_ins:.2f},0 L {pl + b_ins:.2f},{inner_b - r_bot} A {bl_border_r:.2f},{bl_border_r:.2f} 0 0 0 {pl + r_bot},{inner_b - b_ins:.2f} L {LW},{inner_b - b_ins:.2f}" fill="none" stroke="{border_col}" stroke-opacity="{border_op:.3f}" stroke-width="{border_w:.2f}"/>
+  </g>
+  <g id="{prefix}-bottom" transform="translate({LW},{oy + TH + ch})">
+    <rect x="0" y="0" width="{cw}" height="{BH}" fill="#000000" fill-opacity="0.001"/>
+    <rect x="0" y="{inner_b}" width="{cw}" height="{pb}" fill="url(#{g}-sb)"/>
+    <rect x="0" y="0" width="{cw}" height="{inner_b}" fill="{body_fill}"/>
+    <rect x="0" y="{inner_b - border_w:.2f}" width="{cw}" height="{border_w:.2f}" fill="{border_col}" fill-opacity="{border_op:.3f}"/>
+  </g>
+  <g id="{prefix}-bottomright" transform="translate({LW + cw},{oy + TH + ch})">
+    <rect x="0" y="0" width="{RW}" height="{BH}" fill="#000000" fill-opacity="0.001"/>
+    <path d="M 0,{inner_b} L {inner_r - r_bot},{inner_b} A {r_bot},{r_bot} 0 0 0 {inner_r},{inner_b - r_bot} L {inner_r},0 L {RW},0 L {RW},{BH} L 0,{BH} Z" fill="url(#{g}-cbr)"/>
+    <path d="M 0,0 L {inner_r},0 L {inner_r},{inner_b - r_bot} A {r_bot},{r_bot} 0 0 1 {inner_r - r_bot},{inner_b} L 0,{inner_b} Z" fill="{body_fill}"/>
+    <path d="M {inner_r - b_ins:.2f},0 L {inner_r - b_ins:.2f},{inner_b - r_bot} A {bl_border_r:.2f},{bl_border_r:.2f} 0 0 1 {inner_r - r_bot},{inner_b - b_ins:.2f} L 0,{inner_b - b_ins:.2f}" fill="none" stroke="{border_col}" stroke-opacity="{border_op:.3f}" stroke-width="{border_w:.2f}"/>
   </g>"""
+        return defs, groups
 
-    # Note: In Aurorae, decoration-top/bottom/left/right corner geometry overlaps nicely when center is inset by r.
-    # Give Aurorae a clean mask to the right of active/inactive blocks.
-    mx = fw + 24
-    mask_block = f"""
-  <!-- mask -->
-  <rect id="mask-center" x="{mx + pl + r}" y="{pt + r}" width="{cw - 2 * r}" height="{ch - 2 * r}" fill="#000000"/>
-  <rect id="mask-top" x="{mx + pl + r}" y="{pt}" width="{cw - 2 * r}" height="{r}" fill="#000000"/>
-  <rect id="mask-bottom" x="{mx + pl + r}" y="{pt + ch - r}" width="{cw - 2 * r}" height="{r}" fill="#000000"/>
-  <rect id="mask-left" x="{mx + pl}" y="{pt + r}" width="{r}" height="{ch - 2 * r}" fill="#000000"/>
-  <rect id="mask-right" x="{mx + pl + cw - r}" y="{pt + r}" width="{r}" height="{ch - 2 * r}" fill="#000000"/>
-  <path id="mask-topleft" d="M {mx + pl},{pt + r} A {r},{r} 0 0 1 {mx + pl + r},{pt} L {mx + pl + r},{pt + r} Z" fill="#000000"/>
-  <path id="mask-topright" d="M {mx + pl + cw - r},{pt} A {r},{r} 0 0 1 {mx + pl + cw},{pt + r} L {mx + pl + cw - r},{pt + r} Z" fill="#000000"/>
-  <path id="mask-bottomleft" d="M {mx + pl + r},{pt + ch} A {r},{r} 0 0 1 {mx + pl},{pt + ch - r} L {mx + pl + r},{pt + ch - r} Z" fill="#000000"/>
-  <path id="mask-bottomright" d="M {mx + pl + cw},{pt + ch - r} A {r},{r} 0 0 1 {mx + pl + cw - r},{pt + ch} L {mx + pl + cw - r},{pt + ch - r} Z" fill="#000000"/>"""
+    act_defs, act_g = frame_block(
+        "decoration", 0,
+        title_fill=bg["titleActive"], body_fill=bg["canvas"],
+        border_col=ac["brass"], border_w=1.5, border_op=0.88,
+        hl_op=0.14, sep_op=0.07,
+        sh_top=0.44, sh_side=0.44, sh_bot=0.48,
+    )
+    frame_h = TH + ch + BH
+    oy_inact = frame_h + 20
+    inact_defs, inact_g = frame_block(
+        "decoration-inactive", oy_inact,
+        title_fill=bg["titleInactive"], body_fill=bg["inactive"],
+        border_col=bd["outer"], border_w=1.0, border_op=0.80,
+        hl_op=0.0, sep_op=0.04,
+        sh_top=0.20, sh_side=0.20, sh_bot=0.24,
+    )
 
-    # Properly align active & inactive groups so top/bottom/left/right have matching slice sizes
-    # (Using cleaner explicit width=cw+2r? No, keep center=cw and corners=r so top/bottom stretch cleanly.)
-    total_w = mx + fw + 8
-    total_h = (pt + ch + pb + r) * 2 + 24
+    frame_w = LW + cw + RW
+    mx = frame_w + 24
+    mask_g = f"""
+  <path id="mask-topleft" d="M {mx},{title_h} L {mx},{r_top} A {r_top},{r_top} 0 0 1 {mx + r_top},0 L {mx + inner_l},0 L {mx + inner_l},{title_h} Z" fill="#000000"/>
+  <rect id="mask-top" x="{mx + inner_l}" y="0" width="{cw}" height="{title_h}" fill="#000000"/>
+  <path id="mask-topright" d="M {mx + inner_l + cw},0 L {mx + inner_l + cw + inner_r - r_top},0 A {r_top},{r_top} 0 0 1 {mx + inner_l + cw + inner_r},{r_top} L {mx + inner_l + cw + inner_r},{title_h} L {mx + inner_l + cw},{title_h} Z" fill="#000000"/>
+  <rect id="mask-left" x="{mx}" y="{title_h}" width="{inner_l}" height="{ch}" fill="#000000"/>
+  <rect id="mask-center" x="{mx + inner_l}" y="{title_h}" width="{cw}" height="{ch}" fill="#000000"/>
+  <rect id="mask-right" x="{mx + inner_l + cw}" y="{title_h}" width="{inner_r}" height="{ch}" fill="#000000"/>
+  <path id="mask-bottomleft" d="M {mx},{title_h + ch} L {mx + inner_l},{title_h + ch} L {mx + inner_l},{title_h + ch + inner_b} L {mx + r_bot},{title_h + ch + inner_b} A {r_bot},{r_bot} 0 0 1 {mx},{title_h + ch + inner_b - r_bot} Z" fill="#000000"/>
+  <rect id="mask-bottom" x="{mx + inner_l}" y="{title_h + ch}" width="{cw}" height="{inner_b}" fill="#000000"/>
+  <path id="mask-bottomright" d="M {mx + inner_l + cw},{title_h + ch} L {mx + inner_l + cw + inner_r},{title_h + ch} L {mx + inner_l + cw + inner_r},{title_h + ch + inner_b - r_bot} A {r_bot},{r_bot} 0 0 1 {mx + inner_l + cw + inner_r - r_bot},{title_h + ch + inner_b} L {mx + inner_l + cw},{title_h + ch + inner_b} Z" fill="#000000"/>"""
 
-    def clean_frame(prefix: str, oy: int, fill: str, border_op: float, hl_op: float, sh_op: float) -> str:
-        # Total corner tile size = pl+r (left) x pt+r (top), center = cw x ch
-        lw = pl + r
-        rw = pr + r
-        th = pt + r
-        bh = pb + r
-        return f"""
-  <g id="{prefix}-center" transform="translate({lw},{oy + th})">
-    <rect width="{cw}" height="{ch}" fill="{fill}"/>
-  </g>
-  <g id="{prefix}-top" transform="translate({lw},{oy})">
-    <rect y="2" width="{cw}" height="{pt - 2}" fill="#050403" fill-opacity="{sh_op * 0.14:.3f}"/>
-    <rect y="{pt - 3}" width="{cw}" height="3" fill="#050403" fill-opacity="{sh_op * 0.20:.3f}"/>
-    <rect y="{pt}" width="{cw}" height="{r}" fill="{fill}"/>
-    <rect y="{pt}" width="{cw}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{border_op}"/>
-    <rect y="{pt + 1}" width="{cw}" height="1" fill="{bd['innerHighlightHex']}" fill-opacity="{hl_op}"/>
-  </g>
-  <g id="{prefix}-bottom" transform="translate({lw},{oy + th + ch})">
-    <rect y="0" width="{cw}" height="{r}" fill="{fill}"/>
-    <rect y="{r - 1}" width="{cw}" height="1" fill="{bd['glassOuterHex']}" fill-opacity="{border_op * 0.72:.3f}"/>
-    <rect y="{r}" width="{cw}" height="3" fill="#050403" fill-opacity="{sh_op * 0.34:.3f}"/>
-    <rect y="{r + 3}" width="{cw}" height="6" fill="#050403" fill-opacity="{sh_op * 0.18:.3f}"/>
-    <rect y="{r + 9}" width="{cw}" height="7" fill="#050403" fill-opacity="{sh_op * 0.08:.3f}"/>
-  </g>
-  <g id="{prefix}-left" transform="translate(0,{oy + th})">
-    <rect x="{pl - 9}" width="9" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.07:.3f}"/>
-    <rect x="{pl - 4}" width="4" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.18:.3f}"/>
-    <rect x="{pl}" width="{r}" height="{ch}" fill="{fill}"/>
-    <rect x="{pl}" width="1" height="{ch}" fill="{bd['glassOuterHex']}" fill-opacity="{border_op * 0.72:.3f}"/>
-  </g>
-  <g id="{prefix}-right" transform="translate({lw + cw},{oy + th})">
-    <rect x="{r}" width="9" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.07:.3f}"/>
-    <rect x="{r}" width="4" height="{ch}" fill="#050403" fill-opacity="{sh_op * 0.18:.3f}"/>
-    <rect width="{r}" height="{ch}" fill="{fill}"/>
-    <rect x="{r - 1}" width="1" height="{ch}" fill="{bd['glassOuterHex']}" fill-opacity="{border_op * 0.72:.3f}"/>
-  </g>
-  <g id="{prefix}-topleft" transform="translate(0,{oy})">
-    <path d="M {pl},{pt + r} A {r},{r} 0 0 1 {pl + r},{pt} L {pl + r},{pt + r} Z" fill="{fill}"/>
-    <path d="M {pl + 0.5},{pt + r} A {r - 0.5},{r - 0.5} 0 0 1 {pl + r},{pt + 0.5}" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op}" stroke-width="1"/>
-    <path d="M {pl + 1.5},{pt + r} A {r - 1.5},{r - 1.5} 0 0 1 {pl + r},{pt + 1.5}" fill="none" stroke="{bd['innerHighlightHex']}" stroke-opacity="{hl_op}" stroke-width="1"/>
-  </g>
-  <g id="{prefix}-topright" transform="translate({lw + cw},{oy})">
-    <path d="M 0,{pt} A {r},{r} 0 0 1 {r},{pt + r} L 0,{pt + r} Z" fill="{fill}"/>
-    <path d="M 0,{pt + 0.5} A {r - 0.5},{r - 0.5} 0 0 1 {r - 0.5},{pt + r}" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op}" stroke-width="1"/>
-    <path d="M 0,{pt + 1.5} A {r - 1.5},{r - 1.5} 0 0 1 {r - 1.5},{pt + r}" fill="none" stroke="{bd['innerHighlightHex']}" stroke-opacity="{hl_op}" stroke-width="1"/>
-  </g>
-  <g id="{prefix}-bottomleft" transform="translate(0,{oy + th + ch})">
-    <path d="M {pl + r},{r} A {r},{r} 0 0 1 {pl},0 L {pl + r},0 Z" fill="{fill}"/>
-    <path d="M {pl + r},{r - 0.5} A {r - 0.5},{r - 0.5} 0 0 1 {pl + 0.5},0" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op * 0.72:.3f}" stroke-width="1"/>
-  </g>
-  <g id="{prefix}-bottomright" transform="translate({lw + cw},{oy + th + ch})">
-    <path d="M {r},0 A {r},{r} 0 0 1 0,{r} L 0,0 Z" fill="{fill}"/>
-    <path d="M {r - 0.5},0 A {r - 0.5},{r - 0.5} 0 0 1 0,{r - 0.5}" fill="none" stroke="{bd['glassOuterHex']}" stroke-opacity="{border_op * 0.72:.3f}" stroke-width="1"/>
-  </g>"""
-
-    mx2 = pl + r + cw + r + pr + 20
-    clean_mask = f"""
-  <rect id="mask-center" x="{mx2 + pl + r}" y="{pt + r}" width="{cw}" height="{ch}" fill="#000000"/>
-  <rect id="mask-top" x="{mx2 + pl + r}" y="{pt}" width="{cw}" height="{r}" fill="#000000"/>
-  <rect id="mask-bottom" x="{mx2 + pl + r}" y="{pt + r + ch}" width="{cw}" height="{r}" fill="#000000"/>
-  <rect id="mask-left" x="{mx2 + pl}" y="{pt + r}" width="{r}" height="{ch}" fill="#000000"/>
-  <rect id="mask-right" x="{mx2 + pl + r + cw}" y="{pt + r}" width="{r}" height="{ch}" fill="#000000"/>
-  <path id="mask-topleft" d="M {mx2 + pl},{pt + r} A {r},{r} 0 0 1 {mx2 + pl + r},{pt} L {mx2 + pl + r},{pt + r} Z" fill="#000000"/>
-  <path id="mask-topright" d="M {mx2 + pl + r + cw},{pt} A {r},{r} 0 0 1 {mx2 + pl + r + cw + r},{pt + r} L {mx2 + pl + r + cw},{pt + r} Z" fill="#000000"/>
-  <path id="mask-bottomleft" d="M {mx2 + pl + r},{pt + r + ch + r} A {r},{r} 0 0 1 {mx2 + pl},{pt + r + ch} L {mx2 + pl + r},{pt + r + ch} Z" fill="#000000"/>
-  <path id="mask-bottomright" d="M {mx2 + pl + r + cw + r},{pt + r + ch} A {r},{r} 0 0 1 {mx2 + pl + r + cw},{pt + r + ch + r} L {mx2 + pl + r + cw},{pt + r + ch} Z" fill="#000000"/>"""
-
-    total_w = mx2 + pl + 2 * r + cw + pr + 8
-    oy_inact = pt + 2 * r + ch + pb + 16
-    total_h = oy_inact + pt + 2 * r + ch + pb + 8
+    total_w = mx + inner_l + cw + inner_r + 12
+    total_h = oy_inact + frame_h + 12
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="{total_w}" height="{total_h}" viewBox="0 0 {total_w} {total_h}">
-  <defs>{_color_scheme_style(t)}</defs>
-{clean_frame("decoration", 0, bg["canvas"], 0.11, 0.13, 1.0)}
-{clean_frame("decoration-inactive", oy_inact, bg["inactive"], 0.06, 0.05, 0.55)}
-{clean_mask}
+  <defs>
+    {_color_scheme_style(t)}
+    {act_defs}
+    {inact_defs}
+  </defs>
+{act_g}
+{inact_g}
+{mask_g}
 </svg>
 """
 
@@ -1158,10 +1202,10 @@ def make_aurorae_button_svg(t: dict, kind: str) -> str:
   </g>"""
 
     parts = [
-        state_g("active-center", 0, dots["rest"], ring, ring_op, False),
+        state_g("active-center", 0, dots["rest"], ac["brass"], 0.34, False),
         state_g("hover-center", 24, hover_col, "#FFF4E2", 0.22, True),
         state_g("pressed-center", 48, press_col, "#000000", 0.25, True, pressed=True),
-        state_g("inactive-center", 72, dots["inactive"], ring, 0.06, False),
+        state_g("inactive-center", 72, dots["inactive"], ring, 0.05, False),
         state_g("deactivated-center", 96, dots["inactive"], ring, 0.04, False),
     ]
     return f"""<?xml version="1.0" encoding="UTF-8"?>

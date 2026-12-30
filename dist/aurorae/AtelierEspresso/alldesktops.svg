@@ -2,7 +2,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="116" height="20" viewBox="0 0 116 20">
   <g id="active-center" transform="translate(0,0)">
     <rect x="0" y="0" width="20" height="20" fill="#000000" fill-opacity="0.001"/>
-    <circle cx="10" cy="10" r="6" fill="#352F29" stroke="#FFF4E2" stroke-opacity="0.14" stroke-width="0.8"/>
+    <circle cx="10" cy="10" r="6" fill="#484038" stroke="#C8A46B" stroke-opacity="0.34" stroke-width="0.8"/>
     
     
   </g>
@@ -20,13 +20,13 @@
   </g>
   <g id="inactive-center" transform="translate(72,0)">
     <rect x="0" y="0" width="20" height="20" fill="#000000" fill-opacity="0.001"/>
-    <circle cx="10" cy="10" r="6" fill="#24201C" stroke="#FFF4E2" stroke-opacity="0.06" stroke-width="0.8"/>
+    <circle cx="10" cy="10" r="6" fill="#221E1A" stroke="#FFF4E2" stroke-opacity="0.05" stroke-width="0.8"/>
     
     
   </g>
   <g id="deactivated-center" transform="translate(96,0)">
     <rect x="0" y="0" width="20" height="20" fill="#000000" fill-opacity="0.001"/>
-    <circle cx="10" cy="10" r="6" fill="#24201C" stroke="#FFF4E2" stroke-opacity="0.04" stroke-width="0.8"/>
+    <circle cx="10" cy="10" r="6" fill="#221E1A" stroke="#FFF4E2" stroke-opacity="0.04" stroke-width="0.8"/>
     
     
   </g>

@@ -1,6 +1,6 @@
 # Atelier Espresso — KDE Plasma 6 Theme Suite
 
-Editorial Dark Espresso (`#12100E`) desktop suite with **Antique Brass (`#C8A46B`)** and **Muted Sage (`#8FA68B`)** accents, **Smoked Espresso Glass** chrome, **Sculpted Editorial Dots** window controls, bundled **Plus Jakarta Sans** typography, custom brass-tinted folder icons, and a 4K architectural smoked-glass wallpaper.
+Editorial Dark Espresso (`#12100E`) desktop suite with **Antique Brass (`#C8A46B`)** active window frames, **Muted Sage (`#8FA68B`)** accents, **Smoked Espresso Glass** chrome, **Sculpted Editorial Dots** window controls, tonal active/inactive titlebars, subtle KWin `Dim Inactive` (14%), bundled **Plus Jakarta Sans** typography, custom brass-tinted folder icons, and a 4K architectural smoked-glass wallpaper.
 
 Zero `sudo` required. Preserves your Plasma panel applets, KZones tiling layouts, KWin kinetic effects, and titlebar button order.
 

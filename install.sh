@@ -250,6 +250,14 @@ apply_live() {
   kwriteconfig6 --file kwinrc --group Effect-blur --key BlurStrength 10
   kwriteconfig6 --file kwinrc --group Effect-blur --key NoiseStrength 3
 
+  # Subtle Dim Inactive so the active window pops unmistakably
+  kwriteconfig6 --file kwinrc --group Plugins --key diminactiveEnabled true
+  kwriteconfig6 --file kwinrc --group Effect-diminactive --key Strength 14
+  kwriteconfig6 --file kwinrc --group Effect-diminactive --key DimPanels false
+  kwriteconfig6 --file kwinrc --group Effect-diminactive --key DimDesktop false
+  kwriteconfig6 --file kwinrc --group Effect-diminactive --key DimKeepAbove false
+  kwriteconfig6 --file kwinrc --group Effect-diminactive --key DimByGroup true
+
   # GTK3 / GTK4 sync
   update_gtk_css "$HOME/.config/gtk-3.0/gtk.css"
   update_gtk_css "$HOME/.config/gtk-4.0/gtk.css"
