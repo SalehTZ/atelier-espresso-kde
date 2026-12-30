@@ -2,7 +2,7 @@
   "globalSettings": {
     "panel": {
       "normal": {
-        "enabled": false,
+        "enabled": true,
         "blurBehind": false,
         "backgroundColor": {
           "enabled": false,
@@ -75,10 +75,10 @@
         "padding": {
           "enabled": true,
           "side": {
-            "top": 0,
-            "bottom": 0,
-            "left": 8,
-            "right": 8
+            "top": 3,
+            "bottom": 3,
+            "left": 10,
+            "right": 10
           }
         },
         "border": {
@@ -290,13 +290,13 @@
         "margin": {
           "enabled": true,
           "side": {
-            "top": 3,
-            "bottom": 3,
-            "left": 2,
-            "right": 2
+            "top": 0,
+            "bottom": 0,
+            "left": 8,
+            "right": 8
           }
         },
-        "spacing": 4,
+        "spacing": 6,
         "border": {
           "enabled": true,
           "customSides": false,
@@ -645,7 +645,10 @@
             "yOffset": 0
           }
         }
-      }
+      },
+      "wideTrayArrow": false,
+      "customCellSizeEnabled": true,
+      "customCellSize": 22
     },
     "stockPanelSettings": {
       "position": {
@@ -674,7 +677,7 @@
       },
       "thickness": {
         "enabled": true,
-        "value": 36
+        "value": 34
       },
       "visible": {
         "enabled": false,

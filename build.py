@@ -1951,13 +1951,13 @@ error_symbol = "[❯](bold {sm['terracotta']})"
         "globalSettings": {
             "panel": {
                 "normal": {
-                    "enabled": False,
+                    "enabled": True,
                     "blurBehind": False,
                     "backgroundColor": pc_color(bg["glassPanel"], 0.0, False),
                     "foregroundColor": pc_color(fg["primary"], 1.0, False),
                     "radius": {"enabled": False, "corner": {"topLeft": 14, "topRight": 14, "bottomRight": 14, "bottomLeft": 14}},
                     "margin": {"enabled": False, "side": {"top": 0, "bottom": 0, "left": 0, "right": 0}},
-                    "padding": {"enabled": True, "side": {"top": 0, "bottom": 0, "left": 8, "right": 8}},
+                    "padding": {"enabled": True, "side": {"top": 3, "bottom": 3, "left": 10, "right": 10}},
                     "border": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(ac["brass"], 0.25, False)},
                     "borderSecondary": {"enabled": False, "customSides": False, "width": 0, "color": pc_color(ac["brass"], 0.25, False)},
                     "shadow": {
@@ -1973,8 +1973,8 @@ error_symbol = "[❯](bold {sm['terracotta']})"
                     "backgroundColor": pc_bg,
                     "foregroundColor": pc_color(fg["primary"], 1.0, False),
                     "radius": {"enabled": True, "corner": {"topLeft": 14, "topRight": 14, "bottomRight": 14, "bottomLeft": 14}},
-                    "margin": {"enabled": True, "side": {"top": 3, "bottom": 3, "left": 2, "right": 2}},
-                    "spacing": 4,
+                    "margin": {"enabled": True, "side": {"top": 0, "bottom": 0, "left": 8, "right": 8}},
+                    "spacing": 6,
                     "border": {
                         "enabled": True,
                         "customSides": False,
@@ -2007,7 +2007,10 @@ error_symbol = "[❯](bold {sm['terracotta']})"
                         "background": {"enabled": False, "color": pc_color("#040302", 0.4, False), "size": 4, "xOffset": 0, "yOffset": 0},
                         "foreground": {"enabled": False, "color": pc_color("#040302", 0.4, False), "size": 4, "xOffset": 0, "yOffset": 0},
                     },
-                }
+                },
+                "wideTrayArrow": False,
+                "customCellSizeEnabled": True,
+                "customCellSize": 22,
             },
             "stockPanelSettings": {
                 "position": {"enabled": False, "value": "top"},
@@ -2016,7 +2019,7 @@ error_symbol = "[❯](bold {sm['terracotta']})"
                 "visibility": {"enabled": False, "value": "none"},
                 "opacity": {"enabled": False, "value": "adaptive"},
                 "floating": {"enabled": True, "value": True},
-                "thickness": {"enabled": True, "value": 36},
+                "thickness": {"enabled": True, "value": 34},
                 "visible": {"enabled": False, "value": True},
                 "screen": {"enabled": False, "value": 0},
             },
