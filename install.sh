@@ -281,6 +281,7 @@ apply_live() {
   fi
   if command -v qdbus6 >/dev/null 2>&1; then
     qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect diminactive >/dev/null 2>&1 || true
   fi
 
   echo "[done] $THEME_NAME applied cleanly."
