@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atelier Espresso — Hyprland Shortcuts (A5 · B&amp;W Print)</title>
+<style>
+
+  @page { size: 148mm 210mm; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 148mm; height: 210mm; }
+  body {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background: #ffffff;
+    color: #111111;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    position: relative;
+    width: 148mm; height: 210mm;
+    padding: 9mm 9mm 7.5mm;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; }
+
+  /* ---------- Header ---------- */
+  .topline { display: flex; justify-content: space-between; align-items: center; }
+  .brand {
+    display: inline-flex; align-items: center; gap: 1.6mm;
+    font-size: 6.1pt; font-weight: 700; letter-spacing: 0.24em; color: #111111;
+  }
+  .brand .dot {
+    width: 1.7mm; height: 1.7mm; border-radius: 50%;
+    border: 0.5mm solid #111111; background: #ffffff;
+  }
+  .meta { font-size: 5.7pt; font-weight: 600; letter-spacing: 0.18em; color: #666666; }
+
+  .hero { display: flex; justify-content: space-between; align-items: center; margin-top: 2.2mm; }
+  h1 {
+    font-size: 24.5pt; font-weight: 700; letter-spacing: -0.025em; line-height: 1.02; color: #0a0a0a;
+  }
+  h1 em { font-style: italic; font-weight: 500; color: #555555; letter-spacing: -0.015em; }
+  .sub { margin-top: 1.5mm; font-size: 6.8pt; font-weight: 500; color: #444444; letter-spacing: 0.01em; }
+  .sub .cap {
+    display: inline-block; font-size: 5.9pt; font-weight: 700; letter-spacing: 0.1em; color: #ffffff;
+    background: #111111; border-radius: 1mm; padding: 0.45mm 1.2mm 0.55mm; vertical-align: 0.15mm;
+  }
+  .motif { width: 33mm; height: 19.5mm; flex: none; margin-right: -0.5mm; }
+
+  .rule {
+    height: 0.35mm; margin-top: 3.4mm; border-radius: 1mm;
+    background: #111111;
+  }
+
+  /* ---------- Columns ---------- */
+  .cols {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6mm;
+    margin-top: 4.4mm; flex: 1;
+  }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  section { margin-bottom: 3.3mm; }
+  section:last-child { margin-bottom: 0; }
+  h2 {
+    display: flex; align-items: center; gap: 1.8mm;
+    font-size: 6.2pt; font-weight: 700; letter-spacing: 0.17em; color: #111111;
+    margin-bottom: 1.1mm; white-space: nowrap;
+  }
+  h2::after {
+    content: ""; flex: 1; height: 0.25mm;
+    background: #b3b3b3;
+  }
+  .row { display: flex; align-items: center; min-height: 6.95mm; gap: 1.3mm; }
+  .keys {
+    flex: 0 0 31.8mm; display: flex; align-items: center; gap: 0.45mm; white-space: nowrap;
+  }
+  .keycap {
+    display: inline-block; white-space: nowrap;
+    font-size: 5.85pt; font-weight: 600; line-height: 1; letter-spacing: 0.015em; color: #111111;
+    padding: 0.85mm 1.05mm 0.95mm;
+    border: 0.28mm solid #1c1c1c;
+    border-radius: 1.15mm;
+    background: #ffffff;
+    box-shadow: 0 0.4mm 0 #c9c9c9;
+  }
+  .sep { font-size: 5pt; font-weight: 700; color: #555555; padding: 0 0.12mm; }
+  .sep.alt { color: #9a9a9a; padding: 0 0.35mm; }
+  .desc {
+    flex: 1; min-width: 0; font-size: 6.95pt; font-weight: 500; color: #1c1c1c; letter-spacing: 0.005em; white-space: nowrap;
+  }
+  .desc .muted { color: #666666; font-weight: 400; }
+
+  /* ---------- Footer ---------- */
+  .tip {
+    margin-top: auto; display: flex; align-items: center; gap: 2.6mm;
+    padding: 2.5mm 3mm;
+    border: 0.28mm solid #333333;
+    border-radius: 2.4mm;
+    background: #f4f4f4;
+  }
+  .tip-label {
+    flex: none; font-size: 5.6pt; font-weight: 700; letter-spacing: 0.18em; color: #111111;
+    padding-right: 2.4mm; border-right: 0.25mm solid #999999;
+  }
+  .tip-text { flex: 1; font-size: 6.6pt; font-weight: 500; color: #222222; line-height: 1.25; }
+  .tip-text b { font-weight: 700; color: #000000; }
+  .tip-keys { flex: none; display: flex; align-items: center; gap: 0.8mm; }
+  .tip-keys .keycap { font-size: 5.8pt; padding: 0.75mm 1.1mm 0.85mm; }
+
+  .footline {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 2.4mm; font-size: 5.3pt; font-weight: 600; letter-spacing: 0.12em; color: #666666;
+  }
+  .footline .path { color: #444444; letter-spacing: 0.04em; font-weight: 500; }
+
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="content">
+
+    <div class="topline">
+      <span class="brand"><span class="dot"></span>ATELIER ESPRESSO</span>
+      <span class="meta">HYPRLAND 0.53 &nbsp;·&nbsp; A5 &nbsp;·&nbsp; B&amp;W</span>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>Hyprland <em>Shortcuts</em></h1>
+        <p class="sub"><span class="cap">SUPER</span>&nbsp; is your main modifier &nbsp;·&nbsp; hold it and let the windows flow</p>
+      </div>
+      <svg class="motif" viewBox="0 0 136 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="134" height="78" rx="10" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+        <rect x="8" y="9" width="66" height="62" rx="5" fill="#ececec" stroke="#111111" stroke-width="1.5"/>
+        <rect x="80" y="9" width="48" height="29" rx="5" fill="#d4d4d4" stroke="#111111" stroke-width="1.5"/>
+        <rect x="80" y="44" width="48" height="27" rx="5" fill="#bcbcbc" stroke="#111111" stroke-width="1.5"/>
+        <circle cx="16.5" cy="17.5" r="2.2" fill="#111111"/>
+        <rect x="22" y="16" width="15" height="3" rx="1.5" fill="#777777"/>
+        <rect x="88" y="17" width="20" height="3" rx="1.5" fill="#555555"/>
+        <rect x="88" y="52" width="26" height="3" rx="1.5" fill="#555555"/>
+      </svg>
+    </div>
+
+    <div class="rule"></div>
+
+    <div class="cols">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <section>
+          <h2>WINDOWS</h2>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">Q</span><span class="sep alt">/</span><span class="keycap">Alt</span><span class="sep">+</span><span class="keycap">F4</span></div>
+            <div class="desc">Close window</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">F</span></div>
+            <div class="desc">Fullscreen</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">M</span></div>
+            <div class="desc">Maximize, bar stays</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">T</span></div>
+            <div class="desc">Toggle floating</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">P</span></div>
+            <div class="desc">Pseudo-tile</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">J</span></div>
+            <div class="desc">Toggle split</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">C</span></div>
+            <div class="desc">Center floating</div>
+          </div>
+        </section>
+
+        <section>
+          <h2>FOCUS &amp; SWAP</h2>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">←→↑↓</span></div>
+            <div class="desc">Move focus</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">HJKL</span></div>
+            <div class="desc">Move focus <span class="muted">(vim)</span></div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">←→↑↓</span></div>
+            <div class="desc">Swap with neighbor</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">HJKL</span></div>
+            <div class="desc">Swap with neighbor</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">CTRL</span><span class="sep">+</span><span class="keycap">L</span></div>
+            <div class="desc">Focus right</div>
+          </div>
+        </section>
+
+        <section>
+          <h2>RESIZE &amp; MOUSE</h2>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">CTRL</span><span class="sep">+</span><span class="keycap">←→↑↓</span></div>
+            <div class="desc">Resize window</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">ALT</span><span class="sep">+</span><span class="keycap">HJKL</span></div>
+            <div class="desc">Resize window</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep alt">/</span><span class="keycap">Alt</span><span class="sep">+</span><span class="keycap">LMB</span></div>
+            <div class="desc">Move by drag</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep alt">/</span><span class="keycap">Alt</span><span class="sep">+</span><span class="keycap">RMB</span></div>
+            <div class="desc">Resize by drag</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">Alt</span><span class="sep alt">/</span><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">Tab</span></div>
+            <div class="desc">Cycle windows</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">Alt</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">Tab</span></div>
+            <div class="desc">Cycle backwards</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <section>
+          <h2>APPS</h2>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">Return</span></div>
+            <div class="desc">Terminal <span class="muted">(kitty)</span></div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">E</span></div>
+            <div class="desc">Files <span class="muted">(Dolphin)</span></div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">Space</span><span class="sep alt">/</span><span class="keycap">R</span></div>
+            <div class="desc">App launcher <span class="muted">(rofi)</span></div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">V</span></div>
+            <div class="desc">Clipboard history</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">N</span></div>
+            <div class="desc">Control center</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">Escape</span></div>
+            <div class="desc">Power menu</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">L</span></div>
+            <div class="desc">Lock screen</div>
+          </div>
+        </section>
+
+        <section>
+          <h2>WORKSPACES</h2>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">1 … 9</span></div>
+            <div class="desc">Go to workspace</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">1 … 9</span></div>
+            <div class="desc">Move window there</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">S</span></div>
+            <div class="desc">Scratchpad <span class="muted">(magic)</span></div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">scroll</span></div>
+            <div class="desc">Cycle workspaces</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">Alt</span><span class="sep">+</span><span class="keycap">SHIFT</span></div>
+            <div class="desc">Layout <span class="muted">us / ir</span></div>
+          </div>
+        </section>
+
+        <section>
+          <h2>SCREENSHOTS &amp; SHELL</h2>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">S</span></div>
+            <div class="desc">Region screenshot</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">Print</span></div>
+            <div class="desc">Full screenshot</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">SUPER</span><span class="sep">+</span><span class="keycap">/</span></div>
+            <div class="desc">This cheat sheet</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">CTRL</span><span class="sep">+</span><span class="keycap">SHIFT</span><span class="sep">+</span><span class="keycap">R</span></div>
+            <div class="desc">Restart waybar</div>
+          </div>
+          <div class="row">
+            <div class="keys"><span class="keycap">Fn</span><span class="sep">+</span><span class="keycap">media</span></div>
+            <div class="desc">Media &amp; brightness</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tip">
+      <span class="tip-label">PRO TIP</span>
+      <span class="tip-text">Hold <b>SUPER</b> or <b>Alt</b> and drag a window to move it — right-drag to resize. <b>SUPER + /</b> opens this list as a rofi popup.</span>
+    </div>
+
+    <div class="footline">
+      <span class="path">~/.config/hypr/hyprland.conf</span>
+      <span>ATELIER ESPRESSO &nbsp;·&nbsp; A5 &nbsp;·&nbsp; 01 / 01 &nbsp;·&nbsp; B&amp;W</span>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>
