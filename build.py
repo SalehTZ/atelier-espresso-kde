@@ -365,15 +365,6 @@ def make_glass_panel_svg(
             return f"M {r - ins:.2f},0 A {rr:.2f},{rr:.2f} 0 0 1 0,{r - ins:.2f}"
         return f"M {r},{r - ins:.2f} A {rr:.2f},{rr:.2f} 0 0 1 {ins:.2f},0"
 
-    def corner_inner_hl(corner: str) -> str:
-        ins = 1.5
-        rr = r - ins
-        if corner == "tl":
-            return f"M {ins:.2f},{r} A {rr:.2f},{rr:.2f} 0 0 1 {r},{ins:.2f}"
-        if corner == "tr":
-            return f"M 0,{ins:.2f} A {rr:.2f},{rr:.2f} 0 0 1 {r - ins:.2f},{r}"
-        return ""
-
     thick_block = ""
     if include_thick:
         ty = oy + bh + shadow_size + 8
@@ -480,44 +471,41 @@ def make_glass_panel_svg(
   <rect id="shadow-hint-left-inset" x="0" y="{oy + r + ch // 2 + 2}" width="{shadow_size}" height="2" fill="#00ffff" opacity="0"/>
   <rect id="shadow-hint-right-inset" x="{ox + bw}" y="{oy + r + ch // 2 + 2}" width="{shadow_size}" height="2" fill="#00ffff" opacity="0"/>
 
-  <!-- Main Double-Bezel Smoked Espresso Surface -->
+  <!-- Main Double-Bezel Smoked Espresso Surface (continuous seamless 1px perimeter hairline) -->
   <g id="center" transform="translate({ox + r},{oy + r})">
     <rect width="{cw}" height="{ch}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
   </g>
   <g id="top" transform="translate({ox + r},{oy})">
     <rect width="{cw}" height="{r}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
     <rect width="{cw}" height="1" fill="{outer_stroke}" fill-opacity="{border_opacity}"/>
-    <rect y="1" width="{cw}" height="1" fill="{inner_hl}" fill-opacity="{highlight_opacity}"/>
   </g>
   <g id="bottom" transform="translate({ox + r},{oy + r + ch})">
     <rect width="{cw}" height="{r}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
-    <rect y="{r - 1}" width="{cw}" height="1" fill="{outer_stroke}" fill-opacity="{border_opacity * 0.85:.3f}"/>
+    <rect y="{r - 1}" width="{cw}" height="1" fill="{outer_stroke}" fill-opacity="{border_opacity}"/>
   </g>
   <g id="left" transform="translate({ox},{oy + r})">
     <rect width="{r}" height="{ch}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
-    <rect width="1" height="{ch}" fill="{outer_stroke}" fill-opacity="{border_opacity * 0.85:.3f}"/>
+    <rect width="1" height="{ch}" fill="{outer_stroke}" fill-opacity="{border_opacity}"/>
   </g>
   <g id="right" transform="translate({ox + r + cw},{oy + r})">
     <rect width="{r}" height="{ch}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
-    <rect x="{r - 1}" width="1" height="{ch}" fill="{outer_stroke}" fill-opacity="{border_opacity * 0.85:.3f}"/>
+    <rect x="{r - 1}" width="1" height="{ch}" fill="{outer_stroke}" fill-opacity="{border_opacity}"/>
   </g>
   <g id="topleft" transform="translate({ox},{oy})">
     <path d="{corner_fill('tl')}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
     <path d="{corner_outer_stroke('tl')}" fill="none" stroke="{outer_stroke}" stroke-opacity="{border_opacity}" stroke-width="1"/>
-    <path d="{corner_inner_hl('tl')}" fill="none" stroke="{inner_hl}" stroke-opacity="{highlight_opacity}" stroke-width="1"/>
   </g>
   <g id="topright" transform="translate({ox + r + cw},{oy})">
     <path d="{corner_fill('tr')}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
     <path d="{corner_outer_stroke('tr')}" fill="none" stroke="{outer_stroke}" stroke-opacity="{border_opacity}" stroke-width="1"/>
-    <path d="{corner_inner_hl('tr')}" fill="none" stroke="{inner_hl}" stroke-opacity="{highlight_opacity}" stroke-width="1"/>
   </g>
   <g id="bottomright" transform="translate({ox + r + cw},{oy + r + ch})">
     <path d="{corner_fill('br')}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
-    <path d="{corner_outer_stroke('br')}" fill="none" stroke="{outer_stroke}" stroke-opacity="{border_opacity * 0.85:.3f}" stroke-width="1"/>
+    <path d="{corner_outer_stroke('br')}" fill="none" stroke="{outer_stroke}" stroke-opacity="{border_opacity}" stroke-width="1"/>
   </g>
   <g id="bottomleft" transform="translate({ox},{oy + r + ch})">
     <path d="{corner_fill('bl')}" fill="{fill_hex}" fill-opacity="{fill_opacity}"/>
-    <path d="{corner_outer_stroke('bl')}" fill="none" stroke="{outer_stroke}" stroke-opacity="{border_opacity * 0.85:.3f}" stroke-width="1"/>
+    <path d="{corner_outer_stroke('bl')}" fill="none" stroke="{outer_stroke}" stroke-opacity="{border_opacity}" stroke-width="1"/>
   </g>
 
   <!-- Content margins & insets -->
