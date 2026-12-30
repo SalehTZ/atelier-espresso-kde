@@ -858,24 +858,24 @@ if __name__ == "__main__":
         },
         "cpu": {
             "interval": 2,
-            "format": "  {usage}%",
+            "format": "\u2002{usage}%",
             "tooltip": True,
         },
         "memory": {
             "interval": 3,
-            "format": "  {percentage}%",
+            "format": "\u2002{percentage}%",
             "tooltip-format": "RAM: {used:0.1f}G / {total:0.1f}G\nSwap: {swapUsed:0.1f}G / {swapTotal:0.1f}G",
         },
         "pulseaudio": {
-            "format": "{icon}  {volume}%",
-            "format-muted": "󰖁  muted",
+            "format": "{icon}\u2002{volume}%",
+            "format-muted": "󰖁\u2002muted",
             "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]},
             "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
             "on-click-right": "pavucontrol",
             "scroll-step": 5,
         },
         "network": {
-            "format-wifi": "󰤨  {essid}",
+            "format-wifi": "󰤨\u2002{essid}",
             "format-ethernet": "󰈀",
             "format-disconnected": "󰤭",
             "tooltip-format": "{ifname} · {ipaddr}/{cidr}",
@@ -978,7 +978,7 @@ window#waybar {{
 #language,
 #tray,
 #custom-controlcenter {{
-  padding: 0 9px;
+  padding: 0 10px;
   color: {fg["primary"]};
 }}
 
