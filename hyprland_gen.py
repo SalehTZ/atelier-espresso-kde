@@ -49,7 +49,7 @@ $fileManager = dolphin
 $menu = rofi -show drun -theme ~/.config/rofi/atelier-espresso.rasi
 $clipboard = cliphist list | rofi -dmenu -p "Clipboard" -theme ~/.config/rofi/clipboard.rasi | cliphist decode | wl-copy
 $controlCenter = swaync-client -t -sw
-$powerMenu = wlogout -b 5 -c 16 -r 16 -m 120
+$powerMenu = wlogout -b 5 -c 20 -r 20 -L 130 -R 130 -T 300 -B 300
 $lock = hyprlock
 
 # --- Autostart ---
@@ -920,7 +920,7 @@ if __name__ == "__main__":
             "format": "󰂚",
             "tooltip-format": "Control Center (SUPER+N)",
             "on-click": "swaync-client -t -sw",
-            "on-click-right": "wlogout -b 5 -c 16 -r 16 -m 120",
+            "on-click-right": "wlogout -b 5 -c 20 -r 20 -L 130 -R 130 -T 300 -B 300",
         },
     }
     _write(hroot / "waybar" / "config.jsonc", json.dumps(waybar_cfg, indent=2) + "\n")
@@ -1099,7 +1099,7 @@ tooltip label {{
                     {"label": "󰂯", "command": "blueman-manager"},
                     {"label": "󰕾", "command": "pavucontrol"},
                     {"label": "󰌾", "command": "hyprlock"},
-                    {"label": "󰐥", "command": "wlogout -b 5 -c 16 -r 16 -m 120"},
+                    {"label": "󰐥", "command": "wlogout -b 5 -c 20 -r 20 -L 130 -R 130 -T 300 -B 300"},
                 ]
             },
         },
@@ -1296,32 +1296,93 @@ element-icon {{
 }
 """
     _write(hroot / "wlogout" / "layout", wlogout_layout)
+
+    wl_icon_color = ac["brassHover"]
+    wlogout_icons = {
+        "lock": f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="{wl_icon_color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="60" y="112" width="136" height="104" rx="22"/>
+  <path d="M88 112V84a40 40 0 0 1 80 0v28"/>
+  <circle cx="128" cy="158" r="10" fill="{wl_icon_color}" stroke="none"/>
+  <path d="M128 164v24"/>
+</svg>
+''',
+        "suspend": f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="{wl_icon_color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M168 148a60 60 0 1 1-62-84 48 48 0 0 0 62 84Z"/>
+  <path d="M196 68l5 12 12 5-12 5-5 12-5-12-12-5 12-5Z"/>
+</svg>
+''',
+        "logout": f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="{wl_icon_color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112 60H68a16 16 0 0 0-16 16v104a16 16 0 0 0 16 16h44"/>
+  <path d="M108 128h92"/>
+  <path d="M168 96l32 32-32 32"/>
+</svg>
+''',
+        "reboot": f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="{wl_icon_color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M194 128a66 66 0 1 1-19-47"/>
+  <path d="M194 62v46h-46"/>
+</svg>
+''',
+        "shutdown": f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none" stroke="{wl_icon_color}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M178 82a70 70 0 1 1-100 0"/>
+  <path d="M128 48v92"/>
+</svg>
+''',
+    }
+    for name, svg in wlogout_icons.items():
+        _write(hroot / "wlogout" / "icons" / f"{name}.svg", svg)
+
     wlogout_css = f"""* {{
   font-family: "{ui}", sans-serif;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   background-image: none;
   box-shadow: none;
 }}
 
 window {{
-  background-color: rgba({_rgb(bg["void"])}, 0.62);
+  background-color: rgba({_rgb(bg["void"])}, 0.66);
 }}
 
 button {{
   color: {fg["primary"]};
-  background-color: rgba({_rgb(bg["surface"])}, 0.62);
-  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.22);
-  border-radius: 22px;
+  background-color: rgba({_rgb(bg["surface"])}, 0.66);
+  border: 1px solid rgba({_rgb(bd["glassOuterHex"])}, 0.24);
+  border-radius: 24px;
   margin: 12px;
   padding: 24px;
-  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.14), 0 14px 36px rgba(0, 0, 0, 0.42);
+  background-repeat: no-repeat;
+  background-position: center 42%;
+  background-size: 96px 96px;
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.16), 0 18px 44px rgba(0, 0, 0, 0.46);
 }}
 
 button:hover,
 button:focus {{
-  background-color: rgba({_rgb(ac["brass"])}, 0.30);
+  background-color: rgba({_rgb(ac["brass"])}, 0.28);
   border: 1px solid {ac["brass"]};
   color: {ac["brassHover"]};
+  box-shadow: inset 0 1px 0 rgba(244, 236, 224, 0.22), 0 0 0 1px rgba({_rgb(ac["brass"])}, 0.35), 0 18px 48px rgba(0, 0, 0, 0.5);
+}}
+
+#lock {{
+  background-image: image(url("icons/lock.svg"), url("/usr/share/wlogout/icons/lock.png"));
+}}
+
+#suspend {{
+  background-image: image(url("icons/suspend.svg"), url("/usr/share/wlogout/icons/suspend.png"));
+}}
+
+#logout {{
+  background-image: image(url("icons/logout.svg"), url("/usr/share/wlogout/icons/logout.png"));
+}}
+
+#reboot {{
+  background-image: image(url("icons/reboot.svg"), url("/usr/share/wlogout/icons/reboot.png"));
+}}
+
+#shutdown {{
+  background-image: image(url("icons/shutdown.svg"), url("/usr/share/wlogout/icons/shutdown.png"));
 }}
 """
     _write(hroot / "wlogout" / "style.css", wlogout_css)
