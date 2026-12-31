@@ -744,11 +744,18 @@ listener {
 
     # 5. Waybar multi-timezone clock script (matches Plasma's Local / Toronto / Tehran wheel-switch!)
     tz_script = '''#!/usr/bin/env python3
-"""Multi-timezone Waybar clock with scroll-wheel zone cycling and click format toggle."""
+"""Multi-timezone Waybar clock with scroll-wheel zone cycling and click format toggle.
+
+Runs as one persistent process in Waybar's continuous custom-module mode and
+prints a JSON line each second, instead of spawning a new Python interpreter
+every second via an interval.
+"""
 import datetime
 import json
+import os
 import pathlib
 import sys
+import time
 from zoneinfo import ZoneInfo
 
 STATE = pathlib.Path.home() / ".cache" / "atelier-tz-clock.json"
@@ -777,22 +784,8 @@ def now_in(tz_key: str) -> datetime.datetime:
     return datetime.datetime.now(ZoneInfo(tz_key))
 
 
-def main() -> None:
+def render() -> dict:
     st = load_state()
-    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "next":
-        st["idx"] = (st.get("idx", 0) + 1) % len(ZONES)
-        save_state(st)
-        return
-    if cmd == "prev":
-        st["idx"] = (st.get("idx", 0) - 1) % len(ZONES)
-        save_state(st)
-        return
-    if cmd == "toggle":
-        st["full"] = not st.get("full", False)
-        save_state(st)
-        return
-
     tz_key, label = ZONES[st.get("idx", 0) % len(ZONES)]
     dt = now_in(tz_key)
     if st.get("full"):
@@ -808,7 +801,40 @@ def main() -> None:
     lines.append("")
     lines.append("Scroll: switch timezone · Click: toggle date")
 
-    print(json.dumps({"text": text, "tooltip": "\\n".join(lines), "class": label.lower()}))
+    return {"text": text, "tooltip": "\\n".join(lines), "class": label.lower()}
+
+
+def main() -> None:
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    st = load_state()
+    if cmd == "next":
+        st["idx"] = (st.get("idx", 0) + 1) % len(ZONES)
+        save_state(st)
+        return
+    if cmd == "prev":
+        st["idx"] = (st.get("idx", 0) - 1) % len(ZONES)
+        save_state(st)
+        return
+    if cmd == "toggle":
+        st["full"] = not st.get("full", False)
+        save_state(st)
+        return
+    if cmd == "--once":
+        print(json.dumps(render()))
+        return
+
+    # Continuous mode for Waybar (no interval): one JSON object per line.
+    while True:
+        try:
+            print(json.dumps(render()), flush=True)
+        except (BrokenPipeError, OSError):
+            # Waybar closed the pipe (reload/exit); silence Python's shutdown flush.
+            try:
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            except OSError:
+                pass
+            return
+        time.sleep(1)
 
 
 if __name__ == "__main__":
@@ -850,7 +876,6 @@ if __name__ == "__main__":
         "custom/tzclock": {
             "exec": "~/.config/waybar/tz-clock.py",
             "return-type": "json",
-            "interval": 1,
             "on-click": "~/.config/waybar/tz-clock.py toggle",
             "on-scroll-up": "~/.config/waybar/tz-clock.py next",
             "on-scroll-down": "~/.config/waybar/tz-clock.py prev",

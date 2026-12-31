@@ -40,7 +40,6 @@
   "custom/tzclock": {
     "exec": "~/.config/waybar/tz-clock.py",
     "return-type": "json",
-    "interval": 1,
     "on-click": "~/.config/waybar/tz-clock.py toggle",
     "on-scroll-up": "~/.config/waybar/tz-clock.py next",
     "on-scroll-down": "~/.config/waybar/tz-clock.py prev",
