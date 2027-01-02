@@ -116,7 +116,7 @@ The restore script wipes and restores those config dirs, stops leftover `ags`/`e
 - `portals.conf` routes the XDG Secret portal to KWallet (Chrome, Chromium & portal-based apps keep their keys).
 - `xdg-autostart.py` launches your `~/.config/autostart` apps (KDE-written entries included).
 - `XDG_MENU_PREFIX=plasma-`, `XDG_DATA_DIRS`, `XDG_CONFIG_DIRS` make Dolphin/kde-open find Okular and the right app for every file.
-- `fix-electron-keyring.sh` adds `--password-store=kwallet6` to Electron/Chromium launchers (Brave, VS Code and its forks, Obsidian, OpenCode, Antigravity, Discord, …) and `"password-store": "kwallet6"` to VS Code-style `argv.json` files, so they read their existing KWallet keys instead of prompting about the OS keyring. Chrome/Chromium are left alone because they use the Secret portal.
+- `fix-electron-keyring.sh` adds `--password-store=kwallet6` to Electron/Chromium launchers (Brave, including installed Brave web-app shortcuts like Figma/YouTube, VS Code and its forks, Obsidian, OpenCode, Antigravity, Discord, …) and `"password-store": "kwallet6"` to VS Code-style `argv.json` files, so they read their existing KWallet keys instead of prompting about the OS keyring. Chrome/Chromium are left alone because they use the Secret portal.
 - `hyprland-doctor.sh` checks all of the above (wallet bus name, portal Secret, XDG menu env, autostart hook, Electron flags, snapshots) and tells you what to fix.
 
 If you install a new Electron/Chromium app and it asks for a keyring or logs you out, run `./hyprland-doctor.sh`, then `./fix-electron-keyring.sh`; for apps not in its list, launch them with `--password-store=kwallet6` (or add that flag to their `.desktop` file). Re-run `./hyprland-doctor.sh` after updates or when switching themes.

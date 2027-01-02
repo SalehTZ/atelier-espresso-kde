@@ -63,7 +63,7 @@ def main() -> int:
     for directory in (USER_APPS, SYS_APPS):
         if directory.is_dir():
             for f in directory.glob("*.desktop"):
-                if NAME_RE.match(f.name):
+                if NAME_RE.match(f.name) or re.match(r"^brave-.*\.desktop$", f.name):
                     names.add(f.name)
 
     USER_APPS.mkdir(parents=True, exist_ok=True)
