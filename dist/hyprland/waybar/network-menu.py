@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Rofi NetworkManager menu for the Waybar network module.
+"""Rofi NetworkManager menu for the Waybar network module (with icons).
 
-Click the network icon to connect/disconnect Wi-Fi and Ethernet, switch Wi-Fi
-networks (asks for a password when needed), or toggle Wi-Fi. Right-click opens
-nm-connection-editor for advanced settings.
+Click the Waybar network icon to disconnect/connect Wi-Fi and Ethernet, switch
+Wi-Fi networks (asking for a password when needed), toggle Wi-Fi or open
+network settings. Icons show network type and Wi-Fi signal strength.
 """
 from __future__ import annotations
 
@@ -16,6 +16,13 @@ from pathlib import Path
 ROFI_THEME = Path.home() / ".config" / "rofi" / "atelier-espresso.rasi"
 ENV = {**os.environ, "LC_ALL": "C"}
 
+ICON_WIFI = "network-wireless-symbolic"
+ICON_WIFI_OFF = "network-wireless-disabled-symbolic"
+ICON_WIFI_DISC = "network-wireless-disconnected-symbolic"
+ICON_WIRED = "network-wired-symbolic"
+ICON_WIRED_OFF = "network-wired-disconnected-symbolic"
+ICON_SETTINGS = "preferences-system-network"
+
 
 def run(cmd: list[str], timeout: int = 40) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, text=True, capture_output=True, env=ENV, timeout=timeout)
@@ -26,13 +33,18 @@ def notify(message: str) -> None:
         subprocess.run(["notify-send", "-a", "Network", "Network", message], env=ENV)
 
 
-def bars(signal: str) -> str:
+def signal_icon(signal: str) -> str:
     try:
         s = int(signal)
     except ValueError:
         s = 0
-    n = 4 if s >= 75 else 3 if s >= 50 else 2 if s >= 25 else 1
-    return "▂▄▆█"[:n]
+    if s >= 75:
+        return "network-wireless-signal-excellent-symbolic"
+    if s >= 50:
+        return "network-wireless-signal-good-symbolic"
+    if s >= 25:
+        return "network-wireless-signal-weak-symbolic"
+    return "network-wireless-signal-none-symbolic"
 
 
 def devices() -> list[dict[str, str]]:
@@ -83,11 +95,15 @@ def saved_ethernet() -> list[str]:
     return names
 
 
-def build_menu() -> tuple[list[str], dict[str, tuple[str, ...]]]:
-    entries: list[str] = []
+def build_menu() -> tuple[list[tuple[str, str]], dict[str, tuple[str, ...]]]:
+    entries: list[tuple[str, str]] = []
     actions: dict[str, tuple[str, ...]] = {}
+
+    def add(label: str, icon: str, action: tuple[str, ...]) -> None:
+        entries.append((label, icon))
+        actions[label] = action
+
     devs = devices()
-    wifi_devs = [d for d in devs if d["type"] == "wifi"]
     eth_devs = [d for d in devs if d["type"] == "ethernet" and not d["state"].startswith("connected (externally)")]
 
     for d in devs:
@@ -99,37 +115,29 @@ def build_menu() -> tuple[list[str], dict[str, tuple[str, ...]]]:
             and d["connection"]
         ):
             label = f"Disconnect  {d['connection']}  ({d['device']})"
-            entries.append(label)
-            actions[label] = ("disconnect", d["device"])
+            icon = ICON_WIFI_DISC if d["type"] == "wifi" else ICON_WIRED_OFF
+            add(label, icon, ("disconnect", d["device"]))
 
     for n in wifi_networks():
         if n["in_use"]:
             continue
         sec = "Open" if not n["security"] or n["security"] == "--" else n["security"]
-        label = f"Wi-Fi  {n['ssid']}  {bars(n['signal'])}  {sec}"
-        entries.append(label)
-        actions[label] = ("wifi", n["ssid"])
+        add(f"Wi-Fi  {n['ssid']}  {sec}", signal_icon(n["signal"]), ("wifi", n["ssid"]))
 
     active_eth_conns = {d["connection"] for d in eth_devs if d["state"].startswith("connected")}
     eth_dev = eth_devs[0]["device"] if eth_devs else ""
     for name in saved_ethernet():
         if name in active_eth_conns:
             continue
-        label = f"Connect Ethernet  {name}"
-        entries.append(label)
-        actions[label] = ("eth", name, eth_dev)
+        add(f"Connect Ethernet  {name}", ICON_WIRED, ("eth", name, eth_dev))
 
     radio = run(["nmcli", "radio", "wifi"]).stdout.strip()
     if radio == "enabled":
-        entries.append("Turn Wi-Fi off")
-        actions["Turn Wi-Fi off"] = ("wifi-off",)
+        add("Turn Wi-Fi off", ICON_WIFI_OFF, ("wifi-off",))
     elif radio == "disabled":
-        entries.append("Turn Wi-Fi on")
-        actions["Turn Wi-Fi on"] = ("wifi-on",)
+        add("Turn Wi-Fi on", ICON_WIFI, ("wifi-on",))
 
-    settings_label = "Network settings…"
-    entries.append(settings_label)
-    actions[settings_label] = ("settings",)
+    add("Network settings…", ICON_SETTINGS, ("settings",))
     return entries, actions
 
 
@@ -165,14 +173,21 @@ def main() -> int:
         return 1
     entries, actions = build_menu()
     if "--print" in sys.argv:
-        print("\n".join(entries))
+        for label, icon in entries:
+            print(f"{icon:48s} {label}")
         return 0
     if not entries:
         notify("No network actions available")
         return 0
-    cmd = ["rofi", "-dmenu", "-i", "-no-custom", "-p", "Network", "-theme", str(ROFI_THEME)]
-    res = subprocess.run(cmd, input="\n".join(entries) + "\n", text=True, capture_output=True, env=ENV)
-    choice = res.stdout.strip()
+    rofi_input = "\n".join(f"{label}\0icon\x1f{icon}" for label, icon in entries) + "\n"
+    cmd = [
+        "rofi", "-dmenu", "-i", "-no-custom", "-show-icons",
+        "-p", "Network", "-theme", str(ROFI_THEME),
+        "-theme-str", 'entry { placeholder: "Filter networks…"; }',
+    ]
+    res = subprocess.run(cmd, input=rofi_input, text=True, capture_output=True, env=ENV)
+    raw = res.stdout.rstrip("\n")
+    choice = raw.split("\0", 1)[0].strip()
     if res.returncode != 0 or not choice or choice not in actions:
         return 0
     act = actions[choice]
