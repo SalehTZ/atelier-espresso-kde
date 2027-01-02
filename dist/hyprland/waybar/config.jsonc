@@ -74,7 +74,8 @@
     "format-ethernet": "\udb80\ude00",
     "format-disconnected": "\udb82\udd2d",
     "tooltip-format": "{ifname} \u00b7 {ipaddr}/{cidr}",
-    "on-click": "nm-connection-editor"
+    "on-click": "~/.config/waybar/network-menu.py",
+    "on-click-right": "nm-connection-editor"
   },
   "hyprland/language": {
     "format": "{}",

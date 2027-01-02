@@ -71,6 +71,25 @@ else
   warn "could not run fix-electron-keyring.sh --dry-run"
 fi
 
+section "System tray & network menu"
+tray_autoload="$(kreadconfig6 --file kded5rc --group Module-statusnotifierwatcher --key autoload 2>/dev/null || true)"
+if [[ "$tray_autoload" == "false" ]]; then
+  pass "kded6 statusnotifierwatcher autoload disabled (Waybar owns tray)"
+else
+  warn "kded6 may steal StatusNotifierWatcher (tray icons vanish) — run: kwriteconfig6 --file kded5rc --group Module-statusnotifierwatcher --key autoload false"
+fi
+watcher_owner="$(busctl --user list 2>/dev/null | awk '$1 == "org.kde.StatusNotifierWatcher" {print $3; exit}')"
+if [[ "$watcher_owner" == "waybar" ]]; then
+  pass "StatusNotifierWatcher owned by Waybar"
+else
+  warn "StatusNotifierWatcher owned by '${watcher_owner:-nobody}' (expected waybar) — restart Waybar after fixing kded5rc"
+fi
+if [[ -x "$HOME/.config/waybar/network-menu.py" ]]; then
+  pass "Waybar network menu installed"
+else
+  warn "~/.config/waybar/network-menu.py missing or not executable"
+fi
+
 section "Snapshots"
 if [[ -f "$HOME/.local/share/atelier-espresso-backups/latest-hyprland" ]]; then
   pass "latest snapshot: $(cat "$HOME/.local/share/atelier-espresso-backups/latest-hyprland")"

@@ -88,6 +88,11 @@ if [[ -x "$SCRIPT_DIR/fix-electron-keyring.sh" ]]; then
   "$SCRIPT_DIR/fix-electron-keyring.sh" || true
 fi
 
+# Prevent KDE's kded6 from stealing the StatusNotifierWatcher from Waybar (otherwise tray icons vanish)
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+  kwriteconfig6 --file kded5rc --group Module-statusnotifierwatcher --key autoload false || true
+fi
+
 echo ""
 echo "[done] Atelier Espresso Hyprland configs installed to ~/.config/."
 echo "[info] KDE Plasma configs were NOT touched. Pick 'Hyprland' or 'Plasma (Wayland)' at login."
